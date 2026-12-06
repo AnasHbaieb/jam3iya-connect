@@ -189,14 +189,11 @@ export default function Home() {
           <div className="flex flex-col md:flex-row items-center gap-8">
             {/* Right side - Text */}
             <div className="flex-1 text-right space-y-4">
-              <h1 className="text-4xl md:text-5xl font-bold text-green-700">
-                أسهم الفرحة
+              <h1 className="text-4xl md:text-5xl font-bold text-amber-500">
+                معاً نصنع الأثر
               </h1>
-              <p className="text-xl md:text-2xl font-semibold text-amber-600">
-                &quot;بمساهمتكم.. فرحة العيد تبدأ من هنا&quot;
-              </p>
-              <p className="text-gray-600 text-lg leading-relaxed">
-                بفضل الله, وبعد إنجاحكم لمبادرة &apos;أسهم الرحمة&apos; في قفة رمضان, نواصل معكم العطاء لإسعاد 280 طفل. هدفنا توفير كسوة العيد كاملة تليق ببراءتهم
+              <p className="text-xl md:text-2xl font-semibold text-white">
+                &quot;مساهمتك.. تتحول النية الطيبة إلى واقع ملموس&quot;
               </p>
             </div>
             {/* Left side - Carousel */}
