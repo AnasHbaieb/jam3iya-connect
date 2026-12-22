@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin, unauthorized } from '@/lib/auth';
 
 export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin) return unauthorized();
+
   try {
     const messages = await prisma.contactMessage.findMany({
       orderBy: {

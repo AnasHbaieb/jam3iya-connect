@@ -11,15 +11,22 @@ export default function Header() {
     const router = useRouter();
 
     useEffect(() => {
-        if (typeof window !== "undefined") {
-            setIsLoggedIn(!!localStorage.getItem("user"));
-        }
+        const checkSession = async () => {
+            try {
+                const response = await fetch("/api/me");
+                setIsLoggedIn(response.ok);
+            } catch {
+                setIsLoggedIn(false);
+            }
+        };
+        checkSession();
     }, []);
 
-    const handleUserIconClick = () => {
+    const handleUserIconClick = async () => {
         if (isLoggedIn) {
             const confirmed = window.confirm("هل أنت متأكد من الغاء تسجيل الدخول؟");
             if (!confirmed) return;
+            await fetch("/api/logout", { method: "POST" });
             localStorage.removeItem("user");
             localStorage.removeItem("token");
             setIsLoggedIn(false);

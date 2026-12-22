@@ -3,54 +3,43 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from 'bcryptjs';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 export async function POST(request: Request) {
-    try{
+    try {
         const body = await request.json();
-        const { email, password, name } = body;
+        const { email, password, name } = body ?? {};
 
-        console.log("Login request received for email:", email);
-
-        if(!email || !password){
+        if (!email || !password) {
             return NextResponse.json(
-            { error: 'Email and password are required'},
-            { status: 400}
+                { error: 'Email and password are required' },
+                { status: 400 }
             );
         }
 
-        if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+        // حساب الأدمن يُنشأ عبر seed ولا يمكن إنشاؤه من فورم التسجيل العام
+        if (ADMIN_EMAIL && email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
             return NextResponse.json(
-                { error: 'Admin credentials not configured' },
-                { status: 500 }
+                { error: 'This email address is not available for registration' },
+                { status: 403 }
             );
-        }
-
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-            // منطق تسجيل الدخول للمدير
-            return NextResponse.json({
-                user: { email: ADMIN_EMAIL, role: 'ADMIN' },
-                message: 'Login successful',
-            });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const isAdminRegistration = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
         const user = await prisma.user.create({
             data: {
-                email: email,
+                email,
                 password: hashedPassword,
-                name: name,
-                role: isAdminRegistration ? 'ADMIN' : 'USER'
-            }
+                name,
+                role: 'USER',
+            },
         });
-        
+
         const { password: _, ...userWithoutPassword } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
         return NextResponse.json(
             {
-                message: `User created successfully as ${isAdminRegistration ? 'ADMIN' : 'USER'}`,
-                user: userWithoutPassword
+                message: 'User created successfully',
+                user: userWithoutPassword,
             },
             { status: 201 }
         );
@@ -62,4 +51,3 @@ export async function POST(request: Request) {
         );
     }
 }
-//7ata nt4akar

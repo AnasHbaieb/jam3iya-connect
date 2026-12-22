@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '../../../lib/prisma';
 import { join } from 'path';
-import { unlink, writeFile } from 'fs/promises';
-import { existsSync, mkdirSync } from 'fs';
-
-const uploadDir = join(process.cwd(), 'public', 'uploads');
-
-// Ensure upload directory exists
-if (!existsSync(uploadDir)) {
-  mkdirSync(uploadDir, { recursive: true });
-}
+import { unlink } from 'fs/promises';
+import { existsSync } from 'fs';
+import { prisma } from '@/lib/prisma';
+import { requireAdmin, unauthorized } from '@/lib/auth';
+import {
+  uploadFile,
+  deleteFile,
+  getKeyFromPublicUrl,
+  UploadError,
+  DOCUMENT_TYPES,
+  MAX_DOCUMENT_BYTES,
+} from '@/lib/storage';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -21,14 +23,15 @@ export async function GET(req: NextRequest) {
 
   try {
     const pageContent = await prisma.pageContent.findUnique({
-      where: { pageName: pageName },
-      include: {
-        documents: true, // تضمين المستندات المرتبطة
-      },
+      where: { pageName },
+      include: { documents: true },
     });
 
     if (!pageContent) {
-      return NextResponse.json({ documents: [], message: 'لم يتم العثور على محتوى لهذه الصفحة.' }, { status: 200 });
+      return NextResponse.json(
+        { documents: [], message: 'لم يتم العثور على محتوى لهذه الصفحة.' },
+        { status: 200 }
+      );
     }
 
     return NextResponse.json(pageContent);
@@ -39,58 +42,59 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const admin = await requireAdmin();
+  if (!admin) return unauthorized();
+
   try {
     const formData = await req.formData();
-    const pageName = formData.get('pageName') as string;
-    const pdfFile = formData.get('pdfFile') as File;
-    const title = formData.get('title') as string;
+    const pageName = (formData.get('pageName') as string | null)?.trim();
+    const title = (formData.get('title') as string | null)?.trim();
+    const pdfFile = formData.get('pdfFile');
 
-    if (!pageName || !pdfFile || !title) {
-      return NextResponse.json({ message: 'اسم الصفحة وملف PDF والعنوان مطلوبون.' }, { status: 400 });
+    if (!pageName || !title || !(pdfFile instanceof File) || !pdfFile.name) {
+      return NextResponse.json(
+        { message: 'اسم الصفحة وملف PDF والعنوان مطلوبون.' },
+        { status: 400 }
+      );
     }
 
-    const arrayBuffer = await pdfFile.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const filename = `${Date.now()}-${pdfFile.name}`;
-    const filePath = join(uploadDir, filename);
-    const fileUrl = `/uploads/${filename}`;
-
-    await writeFile(filePath, buffer);
-
-    // Find or create the PageContent entry
-    let pageContent = await prisma.pageContent.findUnique({
-      where: { pageName: pageName },
+    const fileUrl = await uploadFile(pdfFile, {
+      folder: 'page-documents',
+      maxBytes: MAX_DOCUMENT_BYTES,
+      allowedTypes: DOCUMENT_TYPES,
     });
 
-    if (!pageContent) {
-      pageContent = await prisma.pageContent.create({
-        data: {
-          pageName: pageName,
-        },
-      });
-    }
+    const pageContent = await prisma.pageContent.upsert({
+      where: { pageName },
+      update: {},
+      create: { pageName },
+    });
 
-    // Create a new PageDocument entry linked to the PageContent
     const newDocument = await prisma.pageDocument.create({
       data: {
-        title: title,
+        title,
         url: fileUrl,
-        pageContent: {
-          connect: {
-            id: pageContent.id,
-          },
-        },
+        pageContent: { connect: { id: pageContent.id } },
       },
     });
 
-    return NextResponse.json({ message: 'تم حفظ المستند بنجاح!', document: newDocument }, { status: 201 });
+    return NextResponse.json(
+      { message: 'تم حفظ المستند بنجاح!', document: newDocument },
+      { status: 201 }
+    );
   } catch (error) {
+    if (error instanceof UploadError) {
+      return NextResponse.json({ message: error.message }, { status: error.status });
+    }
     console.error('خطأ في حفظ المستند:', error);
     return NextResponse.json({ message: 'فشل حفظ المستند.' }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest) {
+  const admin = await requireAdmin();
+  if (!admin) return unauthorized();
+
   const { searchParams } = new URL(req.url);
   const documentId = searchParams.get('documentId');
 
@@ -99,28 +103,30 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    const docToDelete = await prisma.pageDocument.findUnique({
-      where: { id: parseInt(documentId) },
-    });
+    const id = Number.parseInt(documentId, 10);
+    if (Number.isNaN(id)) {
+      return NextResponse.json({ message: 'معرف المستند غير صالح.' }, { status: 400 });
+    }
 
+    const docToDelete = await prisma.pageDocument.findUnique({ where: { id } });
     if (!docToDelete) {
       return NextResponse.json({ message: 'المستند غير موجود.' }, { status: 404 });
     }
 
-    // Delete the file from the filesystem
-    const filePath = join(process.cwd(), 'public', docToDelete.url);
-    if (existsSync(filePath)) {
-      await unlink(filePath);
+    const storageKey = getKeyFromPublicUrl(docToDelete.url);
+    if (storageKey) {
+      await deleteFile(storageKey);
+    } else if (docToDelete.url.startsWith('/uploads/')) {
+      // توافق مع الملفات القديمة المخزنة محليًا
+      const filePath = join(process.cwd(), 'public', docToDelete.url);
+      if (existsSync(filePath)) await unlink(filePath);
     }
 
-    // Delete the document from the database
-    await prisma.pageDocument.delete({
-      where: { id: parseInt(documentId) },
-    });
+    await prisma.pageDocument.delete({ where: { id } });
 
     return NextResponse.json({ message: 'تم حذف المستند بنجاح!' }, { status: 200 });
   } catch (error) {
     console.error('خطأ في حذف المستند:', error);
     return NextResponse.json({ message: 'فشل حذف المستند.' }, { status: 500 });
   }
-} 
+}

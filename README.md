@@ -1,40 +1,80 @@
-# jam3iya
-jesuis anas
-al kalima itayba
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# موقع الجمعية الخيرية «الكلمة الطيبة»
 
-## Getting Started
+موقع الجمعية (عربي/RTL) مع لوحة تحكم إدارية لإدارة المحتوى.
 
-First, run the development server:
+## التقنيات
+
+- **Next.js 15** (App Router) + **React 19** + **TypeScript** (strict)
+- **Tailwind CSS 4** وخطوط عربية (Noto Kufi Arabic, Cairo)
+- **Prisma 6** + **PostgreSQL** (Supabase)
+- **Supabase Storage** (عبر AWS S3 SDK) لرفع الصور والملفات
+- **Vercel** للنشر
+
+## المتطلبات
+
+- Node.js 20+
+- قاعدة بيانات PostgreSQL
+- حساب Supabase (قاعدة بيانات + bucket باسم `uploads`)
+
+## التشغيل محليًا
 
 ```bash
+npm install
+cp .env.example .env   # ثم املأ القيم
+npx prisma migrate dev
+npm run db:seed        # ينشئ حساب الأدمن من ADMIN_EMAIL / ADMIN_PASSWORD
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## متغيرات البيئة
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+انظر `.env.example`. الأهم:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| المتغير | الوصف |
+|---|---|
+| `DATABASE_URL` | رابط اتصال PostgreSQL |
+| `JWT_SECRET` | سر توقيع جلسة الدخول (إلزامي في الإنتاج) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | حساب الأدمن الأولي (seed + مسار دخول احتياطي) |
+| `SUPABASE_PROJECT_REF` | معرف مشروع Supabase |
+| `ACCESS_KEY_ID` / `SECRET_ACCESS_KEY` | مفاتيح S3 الخاصة بالتخزين |
+| `NEXT_PUBLIC_SITE_URL` | رابط الموقع العام (sitemap/robots) |
 
-## Learn More
+## السكربتات
 
-To learn more about Next.js, take a look at the following resources:
+| الأمر | الوظيفة |
+|---|---|
+| `npm run dev` | تشغيل بيئة التطوير |
+| `npm run build` | توليد Prisma ثم بناء الموقع |
+| `npm run typecheck` | فحص TypeScript |
+| `npm run lint` | ESLint |
+| `npm run db:seed` | إنشاء حساب الأدمن |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## البنية
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/
+    api/          # مسارات API (محمية بجلسة ADMIN للعمليات الحساسة)
+    admin/        # لوحة التحكم (محمية من السيرفر عبر layout)
+    components/   # مكوّنات مشتركة
+    ...           # الصفحات العامة
+  lib/
+    auth.ts       # الجلسة/الصلاحيات (JWT + HttpOnly cookie)
+    prisma.ts     # نسخة Prisma واحدة
+    storage.ts    # رفع/حذف الملفات على Supabase Storage
+prisma/
+  schema.prisma
+  migrations/
+  seed.ts
+```
 
-## Deploy on Vercel
+## الأمان
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- جلسة الدخول محفوظة في كوكي `HttpOnly` وليست في `localStorage`.
+- `admin/*` محمي على السيرفر، ومسارات الكتابة في الـ API تتحقق من دور `ADMIN`.
+- الرفع مقيد بالنوع والحجم.
+- البيانات الشخصية (التطوع/الرسائل) لا تُقرأ إلا من الأدمن.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-"# jam3iya" 
+## النشر
+
+يُنشر على Vercel. تأكد من ضبط كل متغيرات البيئة، وأن ملفات التخزين تُحفظ في Supabase Storage (نظام ملفات Vercel غير قابل للكتابة الدائم).

@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin, unauthorized } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return unauthorized();
+
   try {
     const { pageName, content } = await request.json();
 

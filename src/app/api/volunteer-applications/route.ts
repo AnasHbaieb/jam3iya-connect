@@ -1,13 +1,12 @@
-import { PrismaClient } from '@prisma/client';
 import { NextResponse } from 'next/server';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
+import { requireAdmin, unauthorized } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    const { 
+    const {
       fullName,
       ageCategory,
       gender,
@@ -17,9 +16,8 @@ export async function POST(req: Request) {
       previousExperience,
       organizationName,
       interestAreas,
-    } = body;
+    } = body ?? {};
 
-    // Basic validation
     if (!fullName || !ageCategory || !gender || !phone || !email || !educationLevel || !interestAreas) {
       return NextResponse.json({ error: 'جميع الحقول المطلوبة غير متوفرة.' }, { status: 400 });
     }
@@ -39,18 +37,23 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(newApplication, { status: 201 });
-  } catch (error: unknown) {
+  } catch (error) {
     console.error('خطأ في معالجة طلب التطوع:', error);
-    return NextResponse.json({ error: 'خطأ داخلي في الخادم', details: (error instanceof Error) ? error.message : 'Unknown error' }, { status: 500 });
+    return NextResponse.json({ error: 'خطأ داخلي في الخادم' }, { status: 500 });
   }
 }
 
 export async function GET() {
+  const admin = await requireAdmin();
+  if (!admin) return unauthorized();
+
   try {
-    const applications = await prisma.volunteerApplication.findMany();
+    const applications = await prisma.volunteerApplication.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
     return NextResponse.json(applications, { status: 200 });
-  } catch (error: unknown) {
+  } catch (error) {
     console.error('خطأ في جلب طلبات التطوع:', error);
-    return NextResponse.json({ error: 'خطأ داخلي في الخادم', details: (error instanceof Error) ? error.message : 'Unknown error' }, { status: 500 });
+    return NextResponse.json({ error: 'خطأ داخلي في الخادم' }, { status: 500 });
   }
-} 
+}
