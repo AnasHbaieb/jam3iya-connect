@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { NewsCard, ContentPost } from "./components/NewsCard";
+import ProjectCard from "./components/ProjectCard";
 /*import QuickDonate from "./components/QuickDonate";
 */
 interface Product {
@@ -38,7 +39,7 @@ function ProjectDetailModal({
       <div className="bg-white rounded-lg max-w-4xl w-full max-h-[95vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="relative h-[70vh] w-full">
           <Image 
-            src={project.imageUrl || project.secondaryImageUrl || '/default-image.jpg'}
+            src={project.imageUrl || project.secondaryImageUrl || '/kalima.jpg'}
             alt={project.name}
             fill
             className="object-contain"
@@ -142,10 +143,6 @@ export default function Home() {
     const container = document.getElementById('projects-container');
     if (!container || products.length === 0) return;
 
-    console.log('Container scrollWidth:', container.scrollWidth);
-    console.log('Container clientWidth:', container.clientWidth);
-    console.log('Container scrollLeft (initial):', container.scrollLeft);
-
     const cardWidth = 288 + 24; // w-72 (288px) + gap-6 (24px)
     const singleSetWidth = products.length * cardWidth; 
 
@@ -211,63 +208,19 @@ export default function Home() {
             </h2>
             <div id="projects-container" className="flex flex-nowrap flex-row-reverse overflow-x-scroll scroll-auto hide-scrollbar gap-6 py-4 px-8 w-full" dir="rtl">
               {products.map((product) => (
-                <div key={product.id} className="flex-none w-72 flex-shrink-0">
-                  <div 
-                    className="p-6 rounded-lg shadow-md bg-gray-100 cursor-pointer hover:shadow-lg transition-shadow duration-300 h-[250px]"
-                    onClick={() => handleProjectClick(product)}
-                  >
-                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 relative overflow-hidden">
-                      {product.secondaryImageUrl ? (
-                        <Image
-                          src={product.secondaryImageUrl}
-                          alt={product.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          style={{ objectFit: 'cover' }}
-                          className="rounded-full"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
-                          لا توجد صورة
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="text-xl font-bold text-center mb-2">{product.name}</h3>
-                    <p className="text-gray-600 text-center text-sm">
-                      {product.shortDescription || product.description}
-                    </p>
-                  </div>
-                </div>
+                <ProjectCard
+                  key={product.id}
+                  product={product}
+                  onClick={() => handleProjectClick(product)}
+                />
               ))}
-              {/* Duplicate products for infinite scrolling */}
+              {/* نسخة ثانية لتمكين التمرير اللانهائي */}
               {products.map((product) => (
-                <div key={product.id + '-duplicate'} className="flex-none w-72 flex-shrink-0">
-                  <div 
-                    className="p-6 rounded-lg shadow-md bg-gray-100 cursor-pointer hover:shadow-lg transition-shadow duration-300 h-[250px]"
-                    onClick={() => handleProjectClick(product)}
-                  >
-                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 relative overflow-hidden">
-                      {product.secondaryImageUrl ? (
-                        <Image
-                          src={product.secondaryImageUrl}
-                          alt={product.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          style={{ objectFit: 'cover' }}
-                          className="rounded-full"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
-                          لا توجد صورة
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="text-xl font-bold text-center mb-2">{product.name}</h3>
-                    <p className="text-gray-600 text-center text-sm">
-                      {product.shortDescription || product.description}
-                    </p>
-                  </div>
-                </div>
+                <ProjectCard
+                  key={`${product.id}-duplicate`}
+                  product={product}
+                  onClick={() => handleProjectClick(product)}
+                />
               ))}
             </div>
             

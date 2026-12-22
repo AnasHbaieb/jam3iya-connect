@@ -1,102 +1,68 @@
-import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { NextResponse } from 'next/server';
+import { timingSafeEqual } from 'crypto';
+import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { signSession, setSessionCookie, type Role } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const INVALID_CREDENTIALS = 'Invalid email or password';
+
+function safeEqual(a: string, b: string): boolean {
+  const bufferA = Buffer.from(a);
+  const bufferB = Buffer.from(b);
+  if (bufferA.length !== bufferB.length) return false;
+  return timingSafeEqual(bufferA, bufferB);
+}
 
 export async function POST(request: Request) {
-    console.log("Login request received");
-    try {
-        const body = await request.json();
-        const { email, password } = body;
+  try {
+    const body = await request.json();
+    const { email, password } = body ?? {};
 
-        if (!email || !password) {
-            console.log("Returning 400: Email and password required");
-            return NextResponse.json(
-                { error: 'Email and password are required' },
-                { status: 400 }
-            );
-        }
-
-        if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
-            console.log("Returning 500: Admin credentials not configured");
-            return NextResponse.json(
-                { error: 'Admin credentials not configured' },
-                { status: 500 }
-            );
-        }
-
-        // تحقق من البريد الإلكتروني وكلمة المرور للمدير أولاً
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-            const token = jwt.sign(
-                {
-                    userId: 'admin', // يمكنك استخدام معرف ثابت للمدير
-                    email: ADMIN_EMAIL,
-                    role: 'ADMIN',
-                },
-                process.env.JWT_SECRET || 'your-secret-key',
-                { expiresIn: '24h' }
-            );
-            console.log("Returning 200: Admin login successful");
-            return NextResponse.json({
-                user: { email: ADMIN_EMAIL, role: 'ADMIN' },
-                token,
-                message: 'Login successful',
-            });
-        }
-
-        // إذا لم يكن الأدمن، ابحث في قاعدة البيانات
-        const user = await prisma.user.findUnique({
-            where: {
-                email: email
-            }
-        });
-
-        if (!user) {
-            console.log("Returning 404: User not found");
-            return NextResponse.json(
-                { error: 'User not found' },
-                { status: 404 }
-            );
-        }
-        const isPasswordValid = await bcrypt.compare(password, user.password);
-        if (!isPasswordValid) {
-            console.log("Returning 401: Invalid credentials");
-            return NextResponse.json(
-                { error: 'Invalid credentials' },
-                { status: 401 }
-            );
-        }
-
-        // Create JWT token
-        const token = jwt.sign(
-            {
-                userId: user.id,
-                email: user.email,
-                role: user.role,
-            },
-            process.env.JWT_SECRET || 'your-secret-key',
-            { expiresIn: '24h' }
-        );
-
-        // Remove password from response
-        const { password: _, ...userWithoutPassword } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
-        console.log("Returning 200: User login successful");
-        return NextResponse.json({
-            user: userWithoutPassword,
-            token,
-            message: 'Login successful',
-        });
-    } catch (error) {
-        console.error('Login error:', error);
-        console.log("Returning 500: Error during login");
-        return NextResponse.json(
-            { error: 'Error during login' },
-            { status: 500 }
-        );
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: 'Email and password are required' },
+        { status: 400 }
+      );
     }
+
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    // المسار الإداري المعتمد على متغيرات البيئة (للتوافق مع الإعداد الحالي)
+    if (adminEmail && adminPassword && email === adminEmail && safeEqual(password, adminPassword)) {
+      const token = signSession({ userId: 'admin', email: adminEmail, role: 'ADMIN' });
+      const response = NextResponse.json({
+        user: { email: adminEmail, role: 'ADMIN' },
+        message: 'Login successful',
+      });
+      return setSessionCookie(response, token);
+    }
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
+    }
+
+    const token = signSession({
+      userId: user.id,
+      email: user.email,
+      role: user.role as Role,
+    });
+
+    const response = NextResponse.json({
+      user: { email: user.email, name: user.name, role: user.role },
+      message: 'Login successful',
+    });
+    return setSessionCookie(response, token);
+  } catch (error) {
+    console.error('Login error:', error);
+    return NextResponse.json({ error: 'Error during login' }, { status: 500 });
+  }
 }

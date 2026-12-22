@@ -1,154 +1,83 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-import { v4 as uuidv4 } from 'uuid';
-import { Product } from '@prisma/client'; // Import Product type
+import { requireAdmin, unauthorized } from '@/lib/auth';
+import { uploadFile, UploadError, IMAGE_TYPES, MAX_IMAGE_BYTES } from '@/lib/storage';
+import type { Product } from '@prisma/client';
 
 export async function POST(request: Request) {
+  const admin = await requireAdmin();
+  if (!admin) return unauthorized();
+
   try {
-    // Handle formData with file upload instead of JSON
     const formData = await request.formData();
-    
-    // Extract product details from form data
-    const name = formData.get('name') as string;
-    const description = formData.get('description') as string;
-    const shortDescription = formData.get('shortDescription') as string | null;
-    const category = formData.get('category') as string;
-    const imageFile = formData.get('image') as File;
-    const secondaryImageFile = formData.get('secondaryImage') as File;
-    let imageUrl: string | null = null;
-    let secondaryImageUrl: string | null = null;
-    
-    if (imageFile && imageFile.name) {
-      // Initialize S3 client
-      const s3Client = new S3Client({
-        region: 'auto',
-        endpoint: `https://${process.env.SUPABASE_PROJECT_REF}.supabase.co/storage/v1/s3`,
-        credentials: {
-          accessKeyId: process.env.ACCESS_KEY_ID!,
-          secretAccessKey: process.env.SECRET_ACCESS_KEY!,
-        },
-        forcePathStyle: true,
-      });
+    const name = (formData.get('name') as string | null)?.trim();
+    const description = (formData.get('description') as string | null)?.trim() || null;
+    const shortDescription = (formData.get('shortDescription') as string | null)?.trim() || null;
+    const category = (formData.get('category') as string | null)?.trim() ?? '';
+    const imageFile = formData.get('image');
+    const secondaryImageFile = formData.get('secondaryImage');
 
-      // Create a unique filename
-      const fileExtension = imageFile.name.split('.').pop();
-      const uniqueFilename = `${uuidv4()}.${fileExtension}`;
-      const key = `projects-images/${uniqueFilename}`;
-      
-      // Convert file to buffer
-      const bytes = await imageFile.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      
-      // Upload to S3
-      const command = new PutObjectCommand({
-        Bucket: 'uploads',
-        Key: key,
-        Body: buffer,
-        ContentType: imageFile.type,
-      });
-      
-      await s3Client.send(command);
-      
-      // Generate public URL - Correct format for Supabase Storage
-      imageUrl = `https://${process.env.SUPABASE_PROJECT_REF}.supabase.co/storage/v1/object/public/uploads/${key}`;
+    if (!name) {
+      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
     }
 
-    if (secondaryImageFile && secondaryImageFile.name) {
-      const s3Client = new S3Client({
-        region: 'auto',
-        endpoint: `https://${process.env.SUPABASE_PROJECT_REF}.supabase.co/storage/v1/s3`,
-        credentials: {
-          accessKeyId: process.env.ACCESS_KEY_ID!,
-          secretAccessKey: process.env.SECRET_ACCESS_KEY!,
-        },
-        forcePathStyle: true,
-      });
+    const imageUrl =
+      imageFile instanceof File && imageFile.name
+        ? await uploadFile(imageFile, {
+            folder: 'projects-images',
+            maxBytes: MAX_IMAGE_BYTES,
+            allowedTypes: IMAGE_TYPES,
+          })
+        : null;
 
-      const fileExtension = secondaryImageFile.name.split('.').pop();
-      const uniqueFilename = `${uuidv4()}-secondary.${fileExtension}`;
-      {/*const key = `projects-images/${uniqueFilename}`;*/}
-      const key = uniqueFilename;
-      
-      const bytes = await secondaryImageFile.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      
-      const command = new PutObjectCommand({
-        Bucket: 'uploads',
-        Key: key,
-        Body: buffer,
-        ContentType: secondaryImageFile.type,
+    const secondaryImageUrl =
+      secondaryImageFile instanceof File && secondaryImageFile.name
+        ? await uploadFile(secondaryImageFile, {
+            folder: 'projects-images',
+            suffix: '-secondary',
+            maxBytes: MAX_IMAGE_BYTES,
+            allowedTypes: IMAGE_TYPES,
+          })
+        : null;
+
+    const product = await prisma.$transaction(async (tx) => {
+      const highest = await tx.product.findFirst({
+        orderBy: { rang: 'desc' },
+        select: { rang: true },
       });
-      
-      await s3Client.send(command);
-      
-      secondaryImageUrl = `https://${process.env.SUPABASE_PROJECT_REF}.supabase.co/storage/v1/object/public/uploads/${key}`;
-    }
-    
-    const productData = {
-      name,
-      description,
-      shortDescription,
-      category,
-      imageUrl: imageUrl || null,
-      secondaryImageUrl: secondaryImageUrl || null
-    };
-    
-    // Find the highest existing rang value
-    const highestRangProduct = await prisma.product.findFirst({
-      orderBy: {
-        rang: 'desc'
-      }
+      const nextRang = highest ? highest.rang + 1 : 0;
+
+      return tx.product.create({
+        data: {
+          name,
+          description,
+          shortDescription,
+          category,
+          imageUrl,
+          secondaryImageUrl,
+          rang: nextRang,
+        },
+      });
     });
-    
-    // Increment the highest rang value by 1 (or start at 0 if no products exist)
-    const nextRang = highestRangProduct ? highestRangProduct.rang + 1 : 0;
-    
-    // إنشاء المنتج with unique rang
-    const product = await prisma.product.create({
-      data: { ...productData, rang: nextRang },
-    });
-    
+
     return NextResponse.json(product, { status: 201 });
   } catch (error) {
+    if (error instanceof UploadError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error('Error creating product:', error);
-    return NextResponse.json(
-      { error: 'Failed to create product' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to create product' }, { status: 500 });
   }
 }
+
 export async function GET() {
   try {
     const products: Product[] = await prisma.product.findMany({
-      orderBy: {
-        rang: 'asc'
-      }
+      orderBy: { rang: 'asc' },
     });
-
-    // Ensure all image URLs are properly formatted for Supabase
-    const formattedProducts = products.map(product => {
-      {/*// If we have an image URL that's not a full URL, construct the full public URL
-      let finalImageUrl = product.imageUrl;
-      
-      if (product.imageUrl && !product.imageUrl.startsWith('http')) {
-        // If it's just a filename, prepend the full path
-        finalImageUrl = `https://${process.env.SUPABASE_PROJECT_REF}.supabase.co/storage/v1/object/public/uploads/${product.imageUrl}`;
-      }*/}
-      const finalImageUrl = product.imageUrl;
-      return {
-        ...product,
-        imageUrl: finalImageUrl,
-        secondaryImageUrl: product.secondaryImageUrl
-      };
-    });
-
-    return NextResponse.json(formattedProducts);
+    return NextResponse.json(products);
   } catch (error) {
     console.error('Error fetching products:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch products'},
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
   }
 }

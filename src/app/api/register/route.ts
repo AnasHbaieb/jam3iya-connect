@@ -1,56 +1,59 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin, unauthorized } from "@/lib/auth";
 import bcrypt from 'bcryptjs';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
+/**
+ * إنشاء مستخدم جديد — مقصور على مدير مسجّل الدخول.
+ */
 export async function POST(request: Request) {
-    try{
+    const admin = await requireAdmin();
+    if (!admin) return unauthorized();
+
+    try {
         const body = await request.json();
-        const { email, password, name } = body;
+        const { email, password, name } = body ?? {};
 
-        console.log("Login request received for email:", email);
-
-        if(!email || !password){
+        if (!email || !password) {
             return NextResponse.json(
-            { error: 'Email and password are required'},
-            { status: 400}
+                { error: 'Email and password are required' },
+                { status: 400 }
             );
         }
 
-        if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+        if (ADMIN_EMAIL && email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
             return NextResponse.json(
-                { error: 'Admin credentials not configured' },
-                { status: 500 }
+                { error: 'This email address is reserved for the main admin account' },
+                { status: 409 }
             );
         }
 
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-            // منطق تسجيل الدخول للمدير
-            return NextResponse.json({
-                user: { email: ADMIN_EMAIL, role: 'ADMIN' },
-                message: 'Login successful',
-            });
+        const existingUser = await prisma.user.findUnique({ where: { email } });
+        if (existingUser) {
+            return NextResponse.json(
+                { error: 'A user with this email already exists' },
+                { status: 409 }
+            );
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const isAdminRegistration = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
         const user = await prisma.user.create({
             data: {
-                email: email,
+                email,
                 password: hashedPassword,
-                name: name,
-                role: isAdminRegistration ? 'ADMIN' : 'USER'
-            }
+                name,
+                role: 'USER',
+            },
         });
-        
+
         const { password: _, ...userWithoutPassword } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
         return NextResponse.json(
             {
-                message: `User created successfully as ${isAdminRegistration ? 'ADMIN' : 'USER'}`,
-                user: userWithoutPassword
+                message: 'User created successfully',
+                user: userWithoutPassword,
             },
             { status: 201 }
         );
@@ -62,4 +65,3 @@ export async function POST(request: Request) {
         );
     }
 }
-//7ata nt4akar

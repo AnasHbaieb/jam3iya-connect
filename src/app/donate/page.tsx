@@ -1,7 +1,11 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
-import { products } from "../data/products";
 import { useSearchParams, useRouter } from "next/navigation";
+
+interface DonationProject {
+  id: number;
+  name: string;
+}
 
 export default function DonatePageWrapper() {
   return (
@@ -13,6 +17,7 @@ export default function DonatePageWrapper() {
 
 function DonatePage() {
   const [success, setSuccess] = useState(false);
+  const [projects, setProjects] = useState<DonationProject[]>([]);
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -26,33 +31,60 @@ function DonatePage() {
   // تحديث الحالة عند تغيير المعلمات
   useEffect(() => {
     const project = searchParams.get("project")?.trim() || "";
-    const amount = searchParams.get("amount") || "";
+    const amountParam = searchParams.get("amount") || "";
     setSelectedProject(project);
-    setAmount(amount);
+    setAmount(amountParam);
   }, [searchParams]);
 
+  // جلب المشاريع من قاعدة البيانات بدل قائمة ثابتة
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch("/api/products");
+        setProjects(response.ok ? await response.json() : []);
+      } catch {
+        setProjects([]);
+      }
+    };
+    fetchProjects();
+  }, []);
+
   // التأكد من تطابق أسماء المشاريع مع القائمة
-  const matchedProject = products.find(
+  const matchedProject = projects.find(
     (p) => p.name.trim() === selectedProject.trim()
   );
 
-  // تحديث القيمة الافتراضية إذا كان المشروع غير موجود
+  // تحديث القيمة الافتراضية إذا كان المشروع غير موجود (بعد تحميل القائمة)
   useEffect(() => {
+    if (projects.length === 0) return;
     if (!matchedProject && initialProject) {
       setSelectedProject("");
     }
-  }, [matchedProject, initialProject]);
+  }, [matchedProject, initialProject, projects.length]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const redirectToLogin = () => {
+    const params = new URLSearchParams();
+    if (selectedProject) params.append("project", selectedProject);
+    if (amount) params.append("amount", amount.toString());
+    const redirectUrl = `/donate?${params.toString()}`;
+    router.push(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (typeof window !== "undefined" && !localStorage.getItem("user")) {
-      const params = new URLSearchParams();
-      if (selectedProject) params.append("project", selectedProject);
-      if (amount) params.append("amount", amount.toString());
-      const redirectUrl = `/donate?${params.toString()}`;
-      router.push(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
+
+    // الجلسة محفوظة في كوكي HttpOnly، لذا نتحقق منها عبر الخادم
+    try {
+      const response = await fetch("/api/me");
+      if (!response.ok) {
+        redirectToLogin();
+        return;
+      }
+    } catch {
+      redirectToLogin();
       return;
     }
+
     setSuccess(true);
   };
 
@@ -93,7 +125,7 @@ function DonatePage() {
                   className="w-full px-4 py-2 rounded-lg border border-green-300 focus:ring-2 focus:ring-amber-400 focus:outline-none"
                 >
                   <option value="">اختر المشروع</option>
-                  {products.map((project) => (
+                  {projects.map((project) => (
                     <option key={project.id} value={project.name.trim()}>
                       {project.name.trim()}
                     </option>
@@ -113,4 +145,3 @@ function DonatePage() {
     </div>
   );
 }
-

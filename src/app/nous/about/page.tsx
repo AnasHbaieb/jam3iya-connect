@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react';
+import DOMPurify from 'isomorphic-dompurify';
 
 export default function AboutPage() {
   const [content, setContent] = useState('');
@@ -44,7 +45,7 @@ export default function AboutPage() {
           <h1 className="text-3xl font-bold mb-6 text-center text-amber-500">تعريف الجمعية</h1>
           <div className="shadow-md rounded-lg p-6 mb-8 bg-gray-100">
             {content ? (
-              <div dangerouslySetInnerHTML={{ __html: content }} />
+              <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }} />
             ) : (
               <p className="text-center text-gray-500">لم يتم إضافة محتوى لهذه الصفحة بعد.</p>
             )}
