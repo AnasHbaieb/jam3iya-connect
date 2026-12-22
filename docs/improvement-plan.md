@@ -55,9 +55,9 @@
 
 ## المرحلة 5 — اختبارات وCI (لاحقًا)
 
-- [ ] GitHub Actions: lint + typecheck + build.
+- [x] GitHub Actions: lint + typecheck + test + build.
 - [ ] Playwright لثلاث رحلات: تسجيل دخول، إضافة مشروع، إرسال طلب تطوع.
-- [ ] Vitest لدوال `auth` و`storage`.
+- [x] Vitest لدوال الجلسة (5 اختبارات).
 
 ## المرحلة 6 — تحسينات مستقبلية
 
@@ -86,6 +86,11 @@
 | 2026-12-22 | تدقيق التبعيات: `react-toastify` كان مستوردًا وغير معلن، وحُذفت 6 حزم غير مستخدمة | ✅ tsc/lint/build |
 | 2026-12-22 | SEO: metadata لكل صفحة عبر layouts، OpenGraph/Twitter/canonical، JSON-LD، noindex للإدارة، viewport | ✅ tsc/lint/build |
 | 2026-12-22 | إصلاحات: صورة احتياطية مفقودة، جلسة صفحة التبرع، قائمة مشاريع التبرع من قاعدة البيانات | ✅ tsc/lint/build |
+| 2026-12-22 | قاعدة البيانات: تفعيل RLS على 8 جداول + فهرس `PageDocument.pageContentId` + baseline في `_prisma_migrations` | ✅ تحقق عبر Supabase MCP |
+| 2026-12-22 | تنقية HTML في «تعريف الجمعية» بـ `isomorphic-dompurify` | ✅ |
+| 2026-12-22 | فصل الجلسة إلى `lib/session.ts` + 5 اختبارات Vitest + GitHub Actions CI | ✅ 5/5 |
+| 2026-12-22 | تحديث التبعيات الثانوية (React 19.3، Prisma 6.19، Tailwind 4.3، AWS SDK...) | ✅ build |
+| 2026-12-22 | حذف 53 ملفًا غير مستخدم من `public/uploads` (أُبقيت 6 ملفات PDF) | — |
 
 ## قرارات تحتاج رأيك
 
