@@ -66,7 +66,7 @@
 - [ ] إشعارات بريد، Rate limiting، Captcha.
 - [ ] فهارس قاعدة البيانات + soft delete + audit log.
 - [ ] SEO كامل (metadata لكل صفحة، OpenGraph، JSON-LD).
-- [ ] ترقية Next.js والتبعيات (ومنها استبدال `xlsx` القديم).
+- [x] ترقية Next.js إلى 16.5.3 (مؤجّل: Prisma 7 / TS 7 / ESLint 10 لتعارض peer).
 - [ ] بوابات دفع للتبرع.
 
 ---
@@ -91,6 +91,7 @@
 | 2026-12-22 | فصل الجلسة إلى `lib/session.ts` + 5 اختبارات Vitest + GitHub Actions CI | ✅ 5/5 |
 | 2026-12-22 | تحديث التبعيات الثانوية (React 19.3، Prisma 6.19، Tailwind 4.3، AWS SDK...) | ✅ build |
 | 2026-12-22 | حذف 53 ملفًا غير مستخدم من `public/uploads` (أُبقيت 6 ملفات PDF) | — |
+| 2026-12-22 | ترقية Next.js 15.2.8 → 16.5.3 + eslint-config-next 16 + نقل lint إلى ESLint Flat Config | ✅ tsc/lint/test/build |
 
 ## قرارات تحتاج رأيك
 
