@@ -83,6 +83,9 @@
 | 2026-12-22 | حذف `bun.lock` واعتماد `package-lock.json` | — |
 | 2026-12-22 | حصر التسجيل على الأدمن (`/api/register` + واجهة `/register`) + بطاقة في لوحة التحكم | ✅ tsc/lint/build |
 | 2026-12-22 | إضافة `scripts/migrate-uploads.js` لترحيل مستندات PDF إلى Supabase | لم يُشغَّل: تعذّر الوصول لقاعدة البيانات من بيئة التنفيذ |
+| 2026-12-22 | تدقيق التبعيات: `react-toastify` كان مستوردًا وغير معلن، وحُذفت 6 حزم غير مستخدمة | ✅ tsc/lint/build |
+| 2026-12-22 | SEO: metadata لكل صفحة عبر layouts، OpenGraph/Twitter/canonical، JSON-LD، noindex للإدارة، viewport | ✅ tsc/lint/build |
+| 2026-12-22 | إصلاحات: صورة احتياطية مفقودة، جلسة صفحة التبرع، قائمة مشاريع التبرع من قاعدة البيانات | ✅ tsc/lint/build |
 
 ## قرارات تحتاج رأيك
 

@@ -114,7 +114,7 @@ function LoginContent() {
                 </form>
                 <div className="text-center">
                     <Link href="/register" className="text-green-600 hover:text-green-500">
-                        ليس لديك حساب؟ سجل الآن
+                        إضافة مستخدم (للإدارة فقط)
                     </Link>
                 </div>
             </div>

@@ -2,6 +2,9 @@
   "name": "new_app",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -13,21 +16,17 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.837.0",
-    "@aws-sdk/s3-request-presigner": "^3.837.0",
-    "@enzedonline/quill-blot-formatter2": "^2.3.0",
-    "@hello-pangea/dnd": "^18.0.1",
-    "@supabase/supabase-js": "^2.50.3",
     "@vercel/speed-insights": "^1.2.0",
     "bcryptjs": "^3.0.2",
     "critters": "^0.0.25",
     "jsonwebtoken": "^9.0.2",
     "lightningcss": "^1.30.1",
     "next": "15.2.8",
-    "pg": "^8.14.1",
     "quill": "^2.0.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-icons": "^5.5.0",
+    "react-toastify": "^11.0.5",
     "uuid": "^11.1.0",
     "xlsx": "^0.18.5"
   },
@@ -41,7 +40,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-icons": "^3.0.0",
-    "@types/react-toastify": "^4.1.0",
     "dotenv": "^16.5.0",
     "eslint": "^9",
     "eslint-config-next": "15.2.4",

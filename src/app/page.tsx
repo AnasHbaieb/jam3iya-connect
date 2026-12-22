@@ -39,7 +39,7 @@ function ProjectDetailModal({
       <div className="bg-white rounded-lg max-w-4xl w-full max-h-[95vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="relative h-[70vh] w-full">
           <Image 
-            src={project.imageUrl || project.secondaryImageUrl || '/default-image.jpg'}
+            src={project.imageUrl || project.secondaryImageUrl || '/kalima.jpg'}
             alt={project.name}
             fill
             className="object-contain"
