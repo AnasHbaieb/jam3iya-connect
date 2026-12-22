@@ -43,7 +43,7 @@
 - [x] تحديث `next.config.ts`: `remotePatterns` بدل `domains`، وإضافة أساسيات Security Headers.
 - [x] إضافة `sitemap.ts` و`robots.ts`.
 - [x] إعادة كتابة README الحقيقي + `.env.example`.
-- [ ] توثيق قرار اعتماد lockfile واحد (يحتاج قرار: `bun.lock` أم `package-lock.json`).
+- [x] اعتماد `package-lock.json` وحذف `bun.lock`.
 
 ## المرحلة 4 — جودة الكود (clean-code) 🟡 جزئية
 
@@ -80,9 +80,13 @@
 | 2026-12-22 | المرحلة 2 كاملة: `lib/auth.ts` و`lib/storage.ts` + نسخة Prisma واحدة + مكوّن `ProjectCard` + تنظيف اللوجات | — |
 | 2026-12-22 | المرحلة 3: تنظيف `package.json`، `next.config.ts`، `sitemap`/`robots`، README، `.env.example` | — |
 | 2026-12-22 | التحقق النهائي | ✅ `tsc --noEmit` — ✅ `next lint` — ✅ `next build` |
+| 2026-12-22 | حذف `bun.lock` واعتماد `package-lock.json` | — |
+| 2026-12-22 | حصر التسجيل على الأدمن (`/api/register` + واجهة `/register`) + بطاقة في لوحة التحكم | ✅ tsc/lint/build |
+| 2026-12-22 | إضافة `scripts/migrate-uploads.js` لترحيل مستندات PDF إلى Supabase | لم يُشغَّل: تعذّر الوصول لقاعدة البيانات من بيئة التنفيذ |
 
 ## قرارات تحتاج رأيك
 
-1. **lockfile**: يوجد `bun.lock` و`package-lock.json` معًا. أي مدير حزم نعتمد؟
-2. **التسجيل العام**: هل نبقي `/register` للمستخدمين العاديين، أم نحصره على الأدمن فقط؟
-3. **التخزين المحلي القديم**: ملفات PDF القديمة في `/public/uploads` ستبقى تعمل محليًا فقط؛ هل نرحّلها إلى Supabase؟
+1. ~~lockfile~~ → تم اعتماد `package-lock.json`.
+2. ~~التسجيل العام~~ → أصبح للأدمن فقط.
+3. **ترحيل المستندات**: السكربت جاهز (`npm run db:migrate-uploads -- --dry-run` للمعاينة). لم أستطع تشغيله لأن قاعدة البيانات غير متاحة من بيئة التنفيذ. شغّله من جهازك متى شئت.
+

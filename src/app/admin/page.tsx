@@ -92,6 +92,13 @@ export default function AdminDashboard() {
               <div className="mt-4 text-green-600 font-medium"> إدارة صور الواجهة →</div>
             </div>
           </Link>
+          <Link href="/register" className="block">
+            <div className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow border border-green-200">
+              <h2 className="text-xl font-semibold mb-2 text-green-800">إدارة المستخدمين</h2>
+              <p className="text-amber-600">إضافة مستخدمين جدد إلى النظام.</p>
+              <div className="mt-4 text-green-600 font-medium">إضافة مستخدم →</div>
+            </div>
+          </Link>
         </div>
 
         <div className="flex items-center gap-4 mt-4">

@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin, unauthorized } from "@/lib/auth";
 import bcrypt from 'bcryptjs';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 
+/**
+ * إنشاء مستخدم جديد — مقصور على مدير مسجّل الدخول.
+ */
 export async function POST(request: Request) {
+    const admin = await requireAdmin();
+    if (!admin) return unauthorized();
+
     try {
         const body = await request.json();
         const { email, password, name } = body ?? {};
@@ -16,11 +23,18 @@ export async function POST(request: Request) {
             );
         }
 
-        // حساب الأدمن يُنشأ عبر seed ولا يمكن إنشاؤه من فورم التسجيل العام
         if (ADMIN_EMAIL && email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
             return NextResponse.json(
-                { error: 'This email address is not available for registration' },
-                { status: 403 }
+                { error: 'This email address is reserved for the main admin account' },
+                { status: 409 }
+            );
+        }
+
+        const existingUser = await prisma.user.findUnique({ where: { email } });
+        if (existingUser) {
+            return NextResponse.json(
+                { error: 'A user with this email already exists' },
+                { status: 409 }
             );
         }
 
