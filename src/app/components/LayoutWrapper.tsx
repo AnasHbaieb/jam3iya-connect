@@ -14,7 +14,7 @@ export default function LayoutWrapper({
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className={`flex-grow ${!isAdminPage ? "bg-gradient-to-b from-[#14532d] to-[#ffffff] relative" : ""}`}>
+      <main className={`flex-grow ${!isAdminPage ? "bg-cream text-ink" : ""}`}>
         {children}
       </main>
       <Footer />

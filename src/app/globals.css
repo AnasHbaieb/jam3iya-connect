@@ -1,16 +1,46 @@
 @import "tailwindcss";
 
-:root {
-  --foreground: #171717;
-  color-scheme: light;
+@theme {
+  --color-brand-50: #f2f8f4;
+  --color-brand-100: #e7f2ea;
+  --color-brand-200: #c9e2d2;
+  --color-brand-300: #a3cdb4;
+  --color-brand-400: #6cae86;
+  --color-brand-500: #1f7a45;
+  --color-brand-600: #17673a;
+  --color-brand-700: #14532d;
+  --color-brand-800: #0f4225;
+  --color-brand-900: #0b3b24;
+
+  --color-gold-100: #fbf3dd;
+  --color-gold-200: #f4e3b3;
+  --color-gold-300: #e9c46a;
+  --color-gold-400: #dcae45;
+  --color-gold-500: #c99a2e;
+  --color-gold-600: #b8860b;
+  --color-gold-700: #96690a;
+
+  --color-cream: #faf8f2;
+  --color-ink: #12211a;
+  --color-muted: #5b6b62;
+  --color-line: #e4e9e2;
+
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgb(18 33 26 / 0.04), 0 8px 24px -12px rgb(18 33 26 / 0.18);
+  --shadow-lift: 0 2px 6px rgb(18 33 26 / 0.06), 0 18px 40px -18px rgb(18 33 26 / 0.28);
 }
 
 @theme inline {
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-noto-kufi);
+  --font-display: var(--font-cairo);
   --font-arabic: var(--font-noto-kufi);
   --font-arabic-title: var(--font-cairo);
+}
+
+:root {
+  color-scheme: light;
 }
 
 html,
@@ -19,12 +49,109 @@ body {
   width: 100%;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  /* Remove background gradient from body */
-  /* background: linear-gradient(to bottom, #14532d, #ffffff); */
-  color: var(--foreground);
+  background-color: var(--color-cream);
+  color: var(--color-ink);
   font-family: var(--font-arabic), Arial, Helvetica, sans-serif;
   text-align: right;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), var(--font-arabic), sans-serif;
+}
+
+::selection {
+  background: var(--color-gold-200);
+  color: var(--color-brand-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+/* ===== Utilities ===== */
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hero-mesh {
+  background-color: var(--color-brand-900);
+  background-image:
+    radial-gradient(60% 55% at 85% 10%, rgb(233 196 106 / 0.22) 0%, transparent 60%),
+    radial-gradient(50% 50% at 10% 20%, rgb(31 122 69 / 0.55) 0%, transparent 65%),
+    radial-gradient(70% 70% at 50% 110%, rgb(20 83 45 / 0.9) 0%, transparent 70%),
+    linear-gradient(160deg, #0b3b24 0%, #14532d 55%, #0f4225 100%);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.nav-link {
+  padding: 0.625rem 0.875rem;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--color-brand-800);
+  transition: color 0.2s, background-color 0.2s;
+}
+.nav-link:hover {
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+}
+
+/* ===== Motion ===== */
+
+@keyframes float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -16px, 0); }
+}
+
+@keyframes ken-burns {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+.animate-ken-burns {
+  animation: ken-burns 7s ease-out both;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* تنسيق للخط العربي للعناوين */

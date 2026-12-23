@@ -17,32 +17,30 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ product, onClick }: ProjectCardProps) {
   return (
-    <div className="flex-none w-[85vw] max-w-xs sm:w-72 sm:max-w-none snap-start">
-      <div
-        className="p-6 rounded-lg shadow-md bg-gray-100 cursor-pointer hover:shadow-lg transition-shadow duration-300 h-[250px]"
+    <div className="w-[85vw] max-w-xs flex-none snap-start sm:w-72 sm:max-w-none">
+      <button
+        type="button"
         onClick={onClick}
+        className="group flex h-full w-full flex-col items-center rounded-2xl border border-line bg-white p-6 text-center shadow-soft transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
-        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 relative overflow-hidden">
+        <div className="relative mb-4 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-brand-50 ring-1 ring-brand-100">
           {product.secondaryImageUrl ? (
             <Image
               src={product.secondaryImageUrl}
               alt={product.name}
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              style={{ objectFit: 'cover' }}
-              className="rounded-full"
+              sizes="64px"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
-              لا توجد صورة
-            </div>
+            <span className="text-xs text-muted">لا توجد صورة</span>
           )}
         </div>
-        <h3 className="text-xl font-bold text-center mb-2">{product.name}</h3>
-        <p className="text-gray-600 text-center text-sm">
+        <h3 className="mb-2 line-clamp-1 text-lg font-bold text-brand-900">{product.name}</h3>
+        <p className="line-clamp-3 text-sm leading-relaxed text-muted">
           {product.shortDescription || product.description}
         </p>
-      </div>
+      </button>
     </div>
   );
 }
