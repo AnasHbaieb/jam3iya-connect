@@ -94,11 +94,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (images.length === 0) return; // Don't start interval if no images
+    if (images.length <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 3000); // تغيير الصورة كل 3 ثواني
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [images]);
@@ -138,33 +139,6 @@ export default function Home() {
     fetchContentPosts(); // Fetch content posts
   }, []); // Moved clearInterval to the correct useEffect
 
-  // Auto-scrolling for projects
-  useEffect(() => {
-    const container = document.getElementById('projects-container');
-    if (!container || products.length === 0) return;
-
-    const cardWidth = 288 + 24; // w-72 (288px) + gap-6 (24px)
-    const singleSetWidth = products.length * cardWidth; 
-
-    // Initialize scroll position to the beginning of the first set (visual right in RTL)
-    container.scrollLeft = 0; 
-
-    const scrollAmount = 1; // Adjust this value for scroll speed
-    const scrollInterval = 20; // Adjust this value for smoother animation
-
-    const interval = setInterval(() => {
-      // When scrollLeft goes beyond the logical end of the first set, reset to the start of the second.
-      if (container.scrollLeft >= singleSetWidth) {
-        container.scrollLeft = 0; // Reset to the beginning of the first set (visual right)
-      } else {
-        container.scrollLeft += scrollAmount; // Scroll to the left (increase scrollLeft)
-      }
-    //  console.log('Container scrollLeft (current):', container.scrollLeft);
-    }, scrollInterval);
-
-    return () => clearInterval(interval);
-  }, [products]);
-
   const handleProjectClick = (project: Product) => {
     setSelectedProject(project);
     setIsModalOpen(true);
@@ -194,9 +168,46 @@ export default function Home() {
               </p>
             </div>
             {/* Left side - Carousel */}
-            <div className="flex-1 relative h-72 md:h-96 w-full">
-              {images.length > 0 && (
-                <Image src={images[currentImageIndex]} alt="صورة متغيرة" fill style={{ objectFit: 'contain' }} priority={true} />
+            <div className="flex-1 w-full">
+              <div className="relative w-full aspect-[4/3] max-h-[420px] rounded-2xl overflow-hidden bg-white/10">
+                {images.length > 0 ? (
+                  <Image
+                    src={images[currentImageIndex]}
+                    alt="صورة من أنشطة الجمعية"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-contain"
+                    priority
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Image
+                      src="/kalima.jpg"
+                      alt="شعار الجمعية الخيرية الكلمة الطيبة"
+                      width={160}
+                      height={160}
+                      className="rounded-full opacity-90"
+                    />
+                  </div>
+                )}
+              </div>
+              {images.length > 1 && (
+                <div className="flex justify-center gap-2 mt-3">
+                  {images.map((_, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setCurrentImageIndex(index)}
+                      aria-label={`عرض الصورة ${index + 1}`}
+                      aria-current={index === currentImageIndex}
+                      className={`h-2.5 rounded-full transition-all duration-200 ${
+                        index === currentImageIndex
+                          ? 'w-6 bg-amber-400'
+                          : 'w-2.5 bg-white/60 hover:bg-white'
+                      }`}
+                    />
+                  ))}
+                </div>
               )}
             </div>
           </div>
@@ -206,18 +217,10 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-center text-gray-900 mb-8">
               مشاريعنا
             </h2>
-            <div id="projects-container" className="flex flex-nowrap flex-row-reverse overflow-x-scroll scroll-auto hide-scrollbar gap-6 py-4 px-8 w-full" dir="rtl">
+            <div className="flex flex-nowrap gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar py-4 px-2 sm:px-8 w-full" dir="rtl">
               {products.map((product) => (
                 <ProjectCard
                   key={product.id}
-                  product={product}
-                  onClick={() => handleProjectClick(product)}
-                />
-              ))}
-              {/* نسخة ثانية لتمكين التمرير اللانهائي */}
-              {products.map((product) => (
-                <ProjectCard
-                  key={`${product.id}-duplicate`}
                   product={product}
                   onClick={() => handleProjectClick(product)}
                 />

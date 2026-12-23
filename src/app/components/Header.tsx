@@ -49,7 +49,7 @@ export default function Header() {
                                 height={60}
                                 className="ml-3 rounded-full"
                             />
-                            <span className="text-3xl font-bold text-green-700 hover:text-green-400 arabic-title tracking-wide drop-shadow-md">
+                            <span className="text-lg sm:text-2xl lg:text-3xl font-bold text-green-700 hover:text-green-400 arabic-title tracking-wide drop-shadow-md">
                                 <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-600 to-amber-500">
                                     الجمعية الخيرية الكلمة الطيبة
                                 </span>
