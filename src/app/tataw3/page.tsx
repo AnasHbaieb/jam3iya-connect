@@ -67,7 +67,7 @@ const VolunteerFormPage = () => {
         <div className="container mx-auto p-4">
           <h1 className="text-3xl font-bold text-amber-500 text-center mb-6">استمارة تطوع</h1>
 
-          <form onSubmit={handleSubmit} className="p-8 rounded-lg shadow-md max-w-2xl mx-auto bg-gray-100">
+          <form onSubmit={handleSubmit} className="p-4 sm:p-8 rounded-lg shadow-md max-w-2xl mx-auto bg-gray-100">
             <h2 className="text-xl font-semibold text-amber-600 mb-4">المعلومات الشخصية</h2>
             
             <div className="mb-4">

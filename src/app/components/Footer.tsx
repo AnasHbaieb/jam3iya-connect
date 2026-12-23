@@ -64,7 +64,7 @@ export default function Footer({ pageType = 'other' }: FooterProps) {
         </div>
         <div>
           <h3 className='text-lg font-bold mb-4 text-amber-200'>معلومات الاتصال</h3>
-          <ul className='space-y-2 text-sm text-gray-100 font-bold'>
+          <ul className='space-y-2 text-sm text-gray-100 font-bold break-words'>
             <li className='flex items-center'>
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-amber-200" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
