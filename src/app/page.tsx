@@ -72,7 +72,6 @@ async function HomeContent() {
       {/* المشاريع */}
       <section className="py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading title="مشاريعنا" />
           <ProjectsShowcase products={homeProjects} />
         </div>
       </section>

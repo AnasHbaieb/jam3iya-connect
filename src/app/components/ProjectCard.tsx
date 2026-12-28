@@ -17,7 +17,7 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ product, onClick }: ProjectCardProps) {
   return (
-    <div className="w-[85vw] max-w-xs flex-none snap-start sm:w-72 sm:max-w-none">
+    <div className="w-[78vw] max-w-[220px] flex-none snap-start sm:w-56 lg:w-60">
       <button
         type="button"
         onClick={onClick}

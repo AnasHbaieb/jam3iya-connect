@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import ProjectCard, { type ProjectCardProduct } from './ProjectCard';
+import SectionHeading from './ui/SectionHeading';
 import { EmptyState } from './ui/PageStates';
 
 export interface HomeProject extends ProjectCardProduct {
@@ -86,6 +87,57 @@ function ProjectDetailModal({
 
 export default function ProjectsShowcase({ products }: { products: HomeProject[] }) {
   const [selectedProject, setSelectedProject] = useState<HomeProject | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  const goTo = useCallback(
+    (index: number, smooth = true) => {
+      const strip = stripRef.current;
+      if (!strip || products.length === 0) return;
+      const nextIndex = ((index % products.length) + products.length) % products.length;
+      const target = strip.children[nextIndex] as HTMLElement | undefined;
+      target?.scrollIntoView({
+        behavior: smooth ? 'smooth' : 'auto',
+        inline: 'start',
+        block: 'nearest',
+      });
+      setActiveIndex(nextIndex);
+    },
+    [products.length]
+  );
+
+  const handleScroll = useCallback(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const startEdge = strip.getBoundingClientRect().right;
+    let closest = 0;
+    let closestDistance = Infinity;
+    Array.from(strip.children).forEach((child, index) => {
+      const distance = Math.abs(child.getBoundingClientRect().right - startEdge);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closest = index;
+      }
+    });
+    setActiveIndex(closest);
+  }, []);
+
+  useEffect(() => {
+    if (paused || products.length <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const interval = setInterval(() => {
+      setActiveIndex((current) => {
+        const next = (current + 1) % products.length;
+        const target = stripRef.current?.children[next] as HTMLElement | undefined;
+        target?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+        return next;
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [paused, products.length]);
 
   if (products.length === 0) {
     return <EmptyState title="لا توجد مشاريع معروضة حاليًا." />;
@@ -93,19 +145,56 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
 
   return (
     <>
+      <SectionHeading title="مشاريعنا" />
+
       <div
-        className="hide-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 py-2 sm:mx-0 sm:gap-6 sm:px-0"
-        dir="rtl"
-        aria-label="مشاريعنا"
+        className="relative"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
       >
-        {products.map((product) => (
-          <ProjectCard
-            key={product.id}
-            product={product}
-            onClick={() => setSelectedProject(product)}
-          />
-        ))}
+        {products.length > 1 && (
+          <div className="mb-4 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => goTo(activeIndex + 1)}
+              aria-label="المشروع التالي"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <span className="min-w-14 text-center text-sm font-bold text-muted" aria-live="polite">
+              {activeIndex + 1} / {products.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => goTo(activeIndex - 1)}
+              aria-label="المشروع السابق"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+
+        <div
+          ref={stripRef}
+          onScroll={handleScroll}
+          className="hide-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 py-2 sm:mx-0 sm:gap-4 sm:px-0"
+          dir="rtl"
+          aria-label="مشاريعنا"
+        >
+          {products.map((product) => (
+            <ProjectCard
+              key={product.id}
+              product={product}
+              onClick={() => setSelectedProject(product)}
+            />
+          ))}
+        </div>
       </div>
+
       <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </>
   );
