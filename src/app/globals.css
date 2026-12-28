@@ -376,6 +376,15 @@ div.ql-editor img {
   cursor: not-allowed;
 }
 
+.form-input-icon-end {
+  padding-right: 2.85rem;
+}
+
+.form-input-icon-both {
+  padding-left: 2.85rem;
+  padding-right: 2.85rem;
+}
+
 .rich-content {
   color: var(--color-ink);
   line-height: 1.9;
