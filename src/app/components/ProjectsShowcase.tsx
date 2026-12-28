@@ -160,7 +160,7 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
               type="button"
               onClick={() => goTo(activeIndex + 1)}
               aria-label="المشروع التالي"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -175,7 +175,7 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
               type="button"
               onClick={() => goTo(activeIndex - 1)}
               aria-label="المشروع السابق"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

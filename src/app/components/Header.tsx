@@ -93,7 +93,7 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="block rounded-xl px-3 py-2 text-sm font-semibold text-ink/80 transition hover:bg-brand-50 hover:text-brand-700"
+                  className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink/80 transition hover:bg-brand-50 hover:text-brand-700"
                 >
                   {link.label}
                 </Link>
