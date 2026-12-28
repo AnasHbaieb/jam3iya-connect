@@ -6,7 +6,7 @@ import { signSession, setSessionCookie, type Role } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-const INVALID_CREDENTIALS = 'Invalid email or password';
+const INVALID_CREDENTIALS = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
 
 function safeEqual(a: string, b: string): boolean {
   const bufferA = Buffer.from(a);
@@ -16,13 +16,19 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const body = await request.json();
-    const { email, password } = body ?? {};
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'طلب تسجيل الدخول غير صالح' }, { status: 400 });
+  }
 
-    if (!email || !password) {
+  try {
+    const { email, password } = (body ?? {}) as { email?: unknown; password?: unknown };
+
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
+        { error: 'يرجى إدخال البريد الإلكتروني وكلمة المرور' },
         { status: 400 }
       );
     }
@@ -40,7 +46,16 @@ export async function POST(request: Request) {
       return setSessionCookie(response, token);
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    let user;
+    try {
+      user = await prisma.user.findUnique({ where: { email } });
+    } catch (dbError) {
+      console.error('Login DB error:', dbError);
+      return NextResponse.json(
+        { error: 'تعذر الاتصال بقاعدة البيانات. تحقق من DATABASE_URL ثم أعد المحاولة.' },
+        { status: 503 }
+      );
+    }
     if (!user) {
       return NextResponse.json({ error: INVALID_CREDENTIALS }, { status: 401 });
     }
@@ -63,6 +78,6 @@ export async function POST(request: Request) {
     return setSessionCookie(response, token);
   } catch (error) {
     console.error('Login error:', error);
-    return NextResponse.json({ error: 'Error during login' }, { status: 500 });
+    return NextResponse.json({ error: 'حدث خطأ أثناء تسجيل الدخول. يرجى المحاولة لاحقًا.' }, { status: 500 });
   }
 }
