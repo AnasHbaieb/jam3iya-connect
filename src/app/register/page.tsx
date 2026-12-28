@@ -169,7 +169,7 @@ export default function RegisterPage() {
         <div className="text-center">
           <Link
             href="/admin"
-            className="text-sm font-bold text-brand-700 underline underline-offset-4 transition hover:text-brand-900"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 transition hover:text-brand-900"
           >
             العودة إلى لوحة التحكم
           </Link>

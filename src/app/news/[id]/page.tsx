@@ -40,7 +40,7 @@ export default async function ContentPostDetailPage({ params }: PageProps) {
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8" dir="rtl">
       <Link
         href="/new"
-        className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-700 shadow-soft ring-1 ring-line transition hover:bg-brand-50"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-700 shadow-soft ring-1 ring-line transition hover:bg-brand-50"
       >
         <ArrowRight className="h-4 w-4" />
         العودة إلى المستجدات

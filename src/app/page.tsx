@@ -98,8 +98,8 @@ async function HomeContent() {
       {/* الانخراط والتطوع والتكفل */}
       <section className="pb-16 pt-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <article className="group rounded-2xl border border-line bg-white p-8 text-center shadow-soft transition-all duration-200 hover:-translate-y-1 hover:shadow-lift">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <article className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8 transition-all duration-200 hover:-translate-y-1 hover:shadow-lift">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-transform duration-200 group-hover:scale-105">
                 <Users className="h-8 w-8" />
               </div>
@@ -111,7 +111,7 @@ async function HomeContent() {
 
             <Link
               href="/tataw3"
-              className="group rounded-2xl border border-line bg-white p-8 text-center shadow-soft transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift"
+              className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8 transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift"
             >
               <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold-100 text-gold-600 ring-1 ring-gold-200 transition-transform duration-200 group-hover:scale-105">
                 <HeartHandshake className="h-8 w-8" />
@@ -122,7 +122,7 @@ async function HomeContent() {
               </span>
             </Link>
 
-            <article className="group rounded-2xl border border-line bg-white p-8 text-center shadow-soft transition-all duration-200 hover:-translate-y-1 hover:shadow-lift">
+            <article className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8 transition-all duration-200 hover:-translate-y-1 hover:shadow-lift">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-transform duration-200 group-hover:scale-105">
                 <Baby className="h-8 w-8" />
               </div>

@@ -90,7 +90,7 @@ function LoginContent() {
                 type="email"
                 autoComplete="email"
                 required
-                className="form-input pr-10"
+                className="form-input pr-11"
                 placeholder="البريد الإلكتروني"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -109,7 +109,7 @@ function LoginContent() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required
-                className="form-input px-10"
+                className="form-input pl-11 pr-4"
                 placeholder="كلمة المرور"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -118,7 +118,7 @@ function LoginContent() {
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
                 aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                className="absolute left-3 top-1/2 -translate-y-1/2 p-1 text-muted transition hover:text-brand-700"
+                className="absolute left-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:text-brand-700"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -134,7 +134,7 @@ function LoginContent() {
         <div className="text-center">
           <Link
             href="/register"
-            className="text-sm font-bold text-brand-700 underline underline-offset-4 transition hover:text-brand-900"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 transition hover:text-brand-900"
           >
             إضافة مستخدم (للإدارة فقط)
           </Link>

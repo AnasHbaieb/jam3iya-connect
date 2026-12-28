@@ -50,8 +50,8 @@ export default function ProductsBrowser({ products }: { products: PublicProduct[
               aria-pressed={selectedCategory === category}
               className={
                 selectedCategory === category
-                  ? 'rounded-full bg-brand-700 px-4 py-2 text-sm font-bold text-white shadow-soft transition'
-                  : 'rounded-full bg-cream px-4 py-2 text-sm font-bold text-brand-800 ring-1 ring-line transition hover:bg-brand-50 hover:ring-brand-200'
+                  ? 'inline-flex min-h-11 items-center rounded-full bg-brand-700 px-4 py-2 text-sm font-bold text-white shadow-soft transition'
+                  : 'inline-flex min-h-11 items-center rounded-full bg-cream px-4 py-2 text-sm font-bold text-brand-800 ring-1 ring-line transition hover:bg-brand-50 hover:ring-brand-200'
               }
             >
               {category}
@@ -77,7 +77,7 @@ export default function ProductsBrowser({ products }: { products: PublicProduct[
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="مسح البحث"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted hover:text-brand-700"
+              className="absolute left-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-brand-700"
             >
               <X className="h-4 w-4" />
             </button>

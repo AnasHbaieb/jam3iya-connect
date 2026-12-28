@@ -69,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
       <body className={`${notoKufiArabic.variable} ${cairo.variable} antialiased`}>
         <script
           type="application/ld+json"
