@@ -1,109 +1,92 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, CalendarDays, ImageOff } from 'lucide-react';
 
 export interface ContentPost {
   id: number;
-  imageUrl?: string;
+  imageUrl?: string | null;
   title: string;
-  category: string;
-  date: string;
-  excerpt?: string;
+  category?: string | null;
+  date?: string | null;
+  excerpt?: string | null;
 }
 
 interface NewsCardProps {
   post: ContentPost;
-  index: number; // To handle priority prop for Image
+  index?: number;
 }
 
-export function NewsCard({ post, index }: NewsCardProps) {
-    return (
-      <article 
-        key={post.id} 
-        className="group relative overflow-hidden rounded-lg shadow-lg hover:shadow-xl transition-all duration-500 transform hover:scale-105"
-      >
-        {/* Background Image */}
-        <div className="relative h-80 w-full">
-          {post.imageUrl ? (
-            <Image
-              src={post.imageUrl}
-              alt={post.title}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              style={{ objectFit: 'cover' }}
-              className="group-hover:scale-110 transition-transform duration-700"
-              priority={index < 2}
-            />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-gray-600 to-gray-800 flex items-center justify-center">
-              <div className="text-center text-white">
-                <svg className="w-16 h-16 mx-auto mb-4 opacity-70" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
-                </svg>
-                <p className="text-sm font-medium opacity-80">لا توجد صورة</p>
-              </div>
-            </div>
-          )}
-          
-          {/* Dark Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-        </div>
-  
-        {/* Content Overlay */}
-        <div className="absolute inset-0 flex flex-col justify-between p-6">
-          {/* Top Section - Date Badge */}
-          <div className="flex justify-end">
-            <div className="bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg">
-              <div className="text-center">
-                <div className="text-xl font-bold leading-none">
-                  {(() => {
-                    const dateObj = new Date(post.date);
-                    const year = dateObj.getFullYear();
-                    const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
-                    const day = dateObj.getDate().toString().padStart(2, '0');
-                    return `${year}/${month}/${day}`;
-                  })()}
-                </div>
-              </div>
+function formatDate(dateValue?: string | null): string {
+  if (!dateValue) return '';
+  const dateObj = new Date(dateValue);
+  if (Number.isNaN(dateObj.getTime())) return dateValue;
+  const year = dateObj.getFullYear();
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  return `${year}/${month}/${day}`;
+}
+
+export function NewsCard({ post, index = 0 }: NewsCardProps) {
+  const formattedDate = formatDate(post.date);
+
+  return (
+    <article className="group relative flex min-h-[22rem] flex-col overflow-hidden rounded-3xl border border-line bg-brand-900 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift">
+      <div className="relative h-56 w-full overflow-hidden sm:h-64">
+        {post.imageUrl ? (
+          <Image
+            src={post.imageUrl}
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            priority={index < 2}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-700 to-brand-900 text-brand-100">
+            <div className="flex flex-col items-center gap-2 opacity-80">
+              <ImageOff className="h-10 w-10" />
+              <span className="text-sm font-semibold">لا توجد صورة</span>
             </div>
           </div>
-  
-          {/* Bottom Section - Content */}
-          <div className="text-white">
-            {/* Category Badge */}
-            <div className="mb-4">
-              <span className="inline-block bg-amber-500 text-white px-3 py-1 rounded text-sm font-medium">
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/40 to-transparent" />
+      </div>
+
+      <div className="relative flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {post.category && (
+              <span className="inline-flex rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-brand-900">
                 {post.category}
               </span>
-            </div>
-  
-            {/* Title */}
-            <h3 className="text-2xl md:text-3xl font-bold mb-4 leading-tight text-shadow-lg">
-              {post.title.replace(/\n/g, ' ')}
-            </h3>
-  
-            {/* Excerpt */}
-            {post.excerpt && (
-              <p className="text-gray-200 text-sm mb-6 leading-relaxed line-clamp-2">
-                {post.excerpt}
-              </p>
             )}
-  
-            {/* CTA Button */}
-            <Link href={`/news/${post.id}`} className="group/btn">
-              <button className="inline-flex items-center px-6 py-3 bg-green-600 text-white font-semibold rounded hover:bg-green-700 transform transition-all duration-300 hover:scale-105 shadow-lg">
-                <span className="ml-2">التفاصيل</span>
-                <svg 
-                  className="w-4 h-4 transform group-hover/btn:translate-x-1 transition-transform duration-300" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-            </Link>
+            {formattedDate && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-100 ring-1 ring-white/15">
+                <CalendarDays className="h-3.5 w-3.5" />
+                {formattedDate}
+              </span>
+            )}
           </div>
+
+          <h3 className="text-xl font-bold leading-snug text-white sm:text-2xl">
+            {post.title.replace(/\n/g, ' ')}
+          </h3>
+
+          {post.excerpt && (
+            <p className="line-clamp-2 text-sm leading-relaxed text-brand-100/85">
+              {post.excerpt}
+            </p>
+          )}
         </div>
-      </article>
+
+        <Link
+          href={`/news/${post.id}`}
+          className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-gold-400 hover:text-brand-900 hover:ring-gold-300"
+        >
+          التفاصيل
+          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+        </Link>
+      </div>
+    </article>
   );
 }

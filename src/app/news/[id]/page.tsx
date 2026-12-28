@@ -1,167 +1,106 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { ArrowRight, CalendarDays, Tag } from 'lucide-react';
+import { getContentPostById } from '@/lib/public-data';
 
-interface ContentPost {
-  id: number;
-  title: string;
-  category: string;
-  description: string | null;
-  date: string;
-  imageUrl: string | null;
-  videoUrl: string | null;
-  createdAt: string;
-  updatedAt: string;
+export const dynamic = 'force-dynamic';
+
+interface PageProps {
+  params: Promise<{ id: string }>;
 }
 
-export default function ContentPostDetailPage() {
-  const pathname = usePathname(); // هنا نحصل على مسار الصفحة
-  const [post, setPost] = useState<ContentPost | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  
-  // استخراج الـ id من الـ URL
-  const idMatch = pathname?.match(/\/news\/(\d+)/);
-  const id = idMatch ? idMatch[1] : null;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) return {};
+  const post = await getContentPostById(numericId);
+  return post ? { title: post.title, description: post.excerpt ?? undefined } : {};
+}
 
-  useEffect(() => {
-    if (id) {
-      const fetchPost = async () => {
-        try {
-          const response = await fetch(`/api/content-posts/${id}`);
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'فشل في جلب تفاصيل المستجد');
-          }
-          const data: ContentPost = await response.json();
-          setPost(data);
-        } catch (err: unknown) {
-          setError(err instanceof Error ? err.message : 'An unknown error occurred');
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchPost();
-    }
-  }, [id]);
+function formatDate(dateString: string): string {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return dateString;
+  const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', calendar: 'gregory' }).format(date);
+  const month = new Intl.DateTimeFormat('en-US', { month: '2-digit', calendar: 'gregory' }).format(date);
+  const day = new Intl.DateTimeFormat('en-US', { day: '2-digit', calendar: 'gregory' }).format(date);
+  return `${year}/${month}/${day}`;
+}
 
+export default async function ContentPostDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) notFound();
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-        <span className="ml-3 text-gray-600">جاري التحميل...</span>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      </div>
-    );
-  }
-
-  if (!post) {
-    return (
-      <div className="max-w-4xl mx-auto p-6 text-center text-gray-600">
-        المستجد غير موجود.
-      </div>
-    );
-  }
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', calendar: 'gregory' }).format(date);
-    const month = new Intl.DateTimeFormat('en-US', { month: '2-digit', calendar: 'gregory' }).format(date);
-    const day = new Intl.DateTimeFormat('en-US', { day: '2-digit', calendar: 'gregory' }).format(date);
-    return `${year}/${month}/${day}`;
-  };
+  const post = await getContentPostById(numericId);
+  if (!post) notFound();
 
   return (
-    <div className="min-h-screen  py-8 sm:py-12" dir="rtl">
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header Card */}
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-200/50 overflow-hidden mb-8">
-        <div className="bg-gradient-to-r from-amber-500 to-amber-600 px-6 sm:px-8 py-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
-            <div className="w-2 h-8 bg-white rounded-full opacity-80"></div>
-            تفاصيل المستجد
-          </h1>
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12 lg:px-8" dir="rtl">
+      <Link
+        href="/new"
+        className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-700 shadow-soft ring-1 ring-line transition hover:bg-brand-50"
+      >
+        <ArrowRight className="h-4 w-4" />
+        العودة إلى المستجدات
+      </Link>
+
+      <article className="animate-fade-up overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+        <div className="hero-mesh px-6 py-6 sm:px-8">
+          <h1 className="text-2xl font-bold text-gold-300 sm:text-3xl">تفاصيل المستجد</h1>
         </div>
-        
-        {/* Main Content */}
-        <div className="p-6 sm:p-8">
-          {/* Title Section */}
-          <div className="mb-8">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+
+        <div className="space-y-8 p-6 sm:p-8">
+          <div className="space-y-5">
+            <h2 className="text-balance text-2xl font-bold leading-tight text-brand-900 sm:text-3xl lg:text-4xl">
               {post.title}
             </h2>
-            
-            {/* Meta Information */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-8">
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                <span className="font-semibold text-amber-700">الصنف:</span>
-                <span className="bg-amber-50 text-amber-800 px-3 py-1 rounded-full text-sm font-medium">
-                  {post.category}
+
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              {post.category && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-100 px-3 py-1.5 font-bold text-gold-700 ring-1 ring-gold-200">
+                  <Tag className="h-3.5 w-3.5" />
+                  الصنف: {post.category}
                 </span>
-              </div>
-              <div className="flex items-center gap-2 text-gray-600">
-                <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
-                <span className="font-semibold text-gray-700">التاريخ:</span>
-                <span className="text-gray-800 font-medium">{formatDate(post.date)}</span>
-              </div>
+              )}
+              {post.date && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 font-semibold text-brand-800 ring-1 ring-brand-100">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  التاريخ: {formatDate(post.date)}
+                </span>
+              )}
             </div>
           </div>
-  
-          {/* Media Section */}
+
           {post.imageUrl && (
-            <div className="mb-8">
-              <div className="relative h-64 sm:h-80 lg:h-96 w-full rounded-xl overflow-hidden shadow-lg ring-1 ring-black/5">
-                <Image 
-                  src={post.imageUrl} 
-                  alt={post.title} 
-                  fill 
-                  sizes="(max-width: 768px) 100vw, 50vw" 
-                  style={{ objectFit: 'cover' }} 
-                  priority={true}
-                  className="transition-transform duration-300 hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
-              </div>
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-brand-50 shadow-soft ring-1 ring-line">
+              <Image
+                src={post.imageUrl}
+                alt={post.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="object-cover"
+                priority
+              />
             </div>
           )}
-  
+
           {post.videoUrl && (
-            <div className="mb-8">
-              <div className="w-full max-w-3xl mx-auto rounded-xl overflow-hidden shadow-lg ring-1 ring-black/5">
-                <video 
-                  src={post.videoUrl} 
-                  controls 
-                  className="w-full bg-black"
-                  style={{ aspectRatio: '16/9' }}
-                />
-              </div>
+            <div className="overflow-hidden rounded-2xl bg-brand-900 shadow-soft ring-1 ring-line">
+              <video src={post.videoUrl} controls className="aspect-video w-full bg-black" />
             </div>
           )}
-  
-          {/* Content Section */}
-          <div className="bg-gray-50/50 rounded-xl p-6 sm:p-8 border border-gray-200/50">
-            <div className="prose prose-lg prose-gray max-w-none">
-              <div className="text-gray-800 leading-relaxed text-lg sm:text-xl font-light">
+
+          {post.description && (
+            <div className="rounded-2xl border border-line bg-cream p-6 sm:p-8">
+              <p className="whitespace-pre-line text-base leading-loose text-ink sm:text-lg">
                 {post.description}
-              </div>
+              </p>
             </div>
-          </div>
+          )}
         </div>
-      </div>
+      </article>
     </div>
-  </div>
   );
-} 
+}

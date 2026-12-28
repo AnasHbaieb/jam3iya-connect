@@ -1,27 +1,28 @@
 'use client';
 
 import { useRef, useState, useTransition } from 'react';
+import { AlertCircle, CheckCircle2, Send } from 'lucide-react';
+import { Button } from '@/app/components/ui/Button';
 
-// تعريف نوع الخصائص التي يستقبلها المكون
 interface PublicContactFormProps {
   createMessageAction: (formData: FormData) => Promise<{ success?: boolean; error?: string }>;
 }
 
 export default function PublicContactForm({ createMessageAction }: PublicContactFormProps) {
-  const formRef = useRef<HTMLFormElement>(null); // مرجع للنموذج لمسح الحقول
-  const [isPending, startTransition] = useTransition(); // لإدارة حالة الانتظار
+  const formRef = useRef<HTMLFormElement>(null);
+  const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    setMessage(null); // مسح الرسالة السابقة
+    setMessage(null);
 
     startTransition(async () => {
       const result = await createMessageAction(formData);
       if (result.success) {
         setMessage({ text: 'تم إرسال رسالتك بنجاح! شكرًا لتواصلك معنا.', type: 'success' });
-        formRef.current?.reset(); // مسح حقول النموذج
+        formRef.current?.reset();
       } else if (result.error) {
         setMessage({ text: result.error, type: 'error' });
       }
@@ -29,68 +30,74 @@ export default function PublicContactForm({ createMessageAction }: PublicContact
   };
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-      {/* عرض رسائل النجاح أو الخطأ */}
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
       {message && (
         <div
-          className={`p-4 rounded-md text-center ${message.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+          role="status"
+          className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold ${
+            message.type === 'success'
+              ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200'
+              : 'bg-red-50 text-red-700 ring-1 ring-red-200'
+          }`}
         >
+          {message.type === 'success' ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
           {message.text}
         </div>
       )}
 
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="name" className="form-label">
           الاسم
         </label>
         <input
           id="name"
           type="text"
-          name="name" // تأكد من وجود name
+          name="name"
           required
           disabled={isPending}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-70"
+          className="form-input"
           placeholder="ادخل اسمك"
         />
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="email" className="form-label">
           البريد الالكتروني
         </label>
         <input
           id="email"
           type="email"
-          name="email" // تأكد من وجود name
+          name="email"
           required
           disabled={isPending}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-70"
+          className="form-input"
           placeholder="ادخل البريد الالكتروني"
         />
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="message" className="form-label">
           الرسالة
         </label>
         <textarea
           id="message"
-          name="message" // تأكد من وجود name
+          name="message"
           rows={4}
           required
           disabled={isPending}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-70"
+          className="form-input resize-y"
           placeholder="ادخل رسالتك..."
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full bg-amber-500 text-white py-2 px-4 rounded-md hover:bg-amber-600 transition-colors font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
+      <Button type="submit" disabled={isPending} className="w-full">
+        <Send className="h-4 w-4" />
         {isPending ? 'جار الإرسال...' : 'إرسال'}
-      </button>
+      </Button>
     </form>
   );
-} 
+}
