@@ -62,12 +62,16 @@ export default function HomeHeroCarousel({ images }: { images: CarouselImageItem
               onClick={() => setCurrentIndex(index)}
               aria-label={`عرض الصورة ${index + 1}`}
               aria-current={index === currentIndex}
-              className={`h-2.5 rounded-full transition-all duration-200 ${
-                index === currentIndex
-                  ? 'w-7 bg-gold-300'
-                  : 'w-2.5 bg-white/40 hover:bg-white/70'
-              }`}
-            />
+              className="group flex h-11 w-6 items-center justify-center rounded-full"
+            >
+              <span
+                className={`h-2.5 rounded-full transition-all duration-200 ${
+                  index === currentIndex
+                    ? 'w-7 bg-gold-300'
+                    : 'w-2.5 bg-white/40 group-hover:bg-white/70'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

@@ -81,7 +81,7 @@ export function NewsCard({ post, index = 0 }: NewsCardProps) {
 
         <Link
           href={`/news/${post.id}`}
-          className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-gold-400 hover:text-brand-900 hover:ring-gold-300"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-gold-400 hover:text-brand-900 hover:ring-gold-300"
         >
           التفاصيل
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
