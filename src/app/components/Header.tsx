@@ -58,8 +58,6 @@ export default function Header() {
     if (isLoggedIn) {
       if (!window.confirm("هل أنت متأكد من الغاء تسجيل الدخول؟")) return;
       await fetch("/api/logout", { method: "POST" });
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
       setIsLoggedIn(false);
       router.push("/");
     } else {

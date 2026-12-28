@@ -1,21 +1,17 @@
-"use client";
-
-import React from "react";
-import Link from "next/link";
+import { ButtonLink } from './components/ui/Button';
+import PageIntro from './components/ui/PageIntro';
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-gray-800">
-      <h1 className="text-6xl font-bold text-red-600 mb-4">404</h1>
-      <h2 className="text-3xl font-semibold mb-2">الصفحة غير موجودة</h2>
-      <p className="text-lg text-center mb-8">
-        عذرًا، لم نتمكن من العثور على الصفحة التي تبحث عنها.
-        <br />
-        قد تكون الصفحة تحت الإنشاء أو حدث خطأ ما.
-      </p>
-      <Link href="/" className="px-6 py-3 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition duration-300">
-          العودة إلى الصفحة الرئيسية
-      </Link>
+    <div className="mx-auto max-w-2xl space-y-8 px-4 py-16 text-center" dir="rtl">
+      <PageIntro
+        eyebrow="404"
+        title="الصفحة غير موجودة"
+        description="عذرًا، لم نتمكن من العثور على الصفحة التي تبحث عنها. قد تكون الصفحة تحت الإنشاء أو حدث خطأ ما."
+      />
+      <ButtonLink href="/" size="lg">
+        العودة إلى الصفحة الرئيسية
+      </ButtonLink>
     </div>
   );
 }

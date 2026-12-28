@@ -1,6 +1,11 @@
-"use client";
-import { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+'use client';
+
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { CheckCircle2, HandHeart } from 'lucide-react';
+import PageIntro from '@/app/components/ui/PageIntro';
+import { Button } from '@/app/components/ui/Button';
+import { PageSkeleton } from '@/app/components/ui/PageStates';
 
 interface DonationProject {
   id: number;
@@ -9,7 +14,7 @@ interface DonationProject {
 
 export default function DonatePageWrapper() {
   return (
-    <Suspense fallback={<div>جاري التحميل...</div>}>
+    <Suspense fallback={<PageSkeleton cards={1} />}>
       <DonatePage />
     </Suspense>
   );
@@ -21,26 +26,23 @@ function DonatePage() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // استخراج المعلمات مع trim()
-  const initialProject = searchParams.get("project")?.trim() || "";
-  const initialAmount = searchParams.get("amount") || "";
+  const initialProject = searchParams.get('project')?.trim() || '';
+  const initialAmount = searchParams.get('amount') || '';
 
   const [selectedProject, setSelectedProject] = useState(initialProject);
   const [amount, setAmount] = useState(initialAmount);
 
-  // تحديث الحالة عند تغيير المعلمات
   useEffect(() => {
-    const project = searchParams.get("project")?.trim() || "";
-    const amountParam = searchParams.get("amount") || "";
+    const project = searchParams.get('project')?.trim() || '';
+    const amountParam = searchParams.get('amount') || '';
     setSelectedProject(project);
     setAmount(amountParam);
   }, [searchParams]);
 
-  // جلب المشاريع من قاعدة البيانات بدل قائمة ثابتة
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const response = await fetch("/api/products");
+        const response = await fetch('/api/products');
         setProjects(response.ok ? await response.json() : []);
       } catch {
         setProjects([]);
@@ -49,23 +51,19 @@ function DonatePage() {
     fetchProjects();
   }, []);
 
-  // التأكد من تطابق أسماء المشاريع مع القائمة
-  const matchedProject = projects.find(
-    (p) => p.name.trim() === selectedProject.trim()
-  );
+  const matchedProject = projects.find((p) => p.name.trim() === selectedProject.trim());
 
-  // تحديث القيمة الافتراضية إذا كان المشروع غير موجود (بعد تحميل القائمة)
   useEffect(() => {
     if (projects.length === 0) return;
     if (!matchedProject && initialProject) {
-      setSelectedProject("");
+      setSelectedProject('');
     }
   }, [matchedProject, initialProject, projects.length]);
 
   const redirectToLogin = () => {
     const params = new URLSearchParams();
-    if (selectedProject) params.append("project", selectedProject);
-    if (amount) params.append("amount", amount.toString());
+    if (selectedProject) params.append('project', selectedProject);
+    if (amount) params.append('amount', amount.toString());
     const redirectUrl = `/donate?${params.toString()}`;
     router.push(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
   };
@@ -73,9 +71,8 @@ function DonatePage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // الجلسة محفوظة في كوكي HttpOnly، لذا نتحقق منها عبر الخادم
     try {
-      const response = await fetch("/api/me");
+      const response = await fetch('/api/me');
       if (!response.ok) {
         redirectToLogin();
         return;
@@ -89,59 +86,67 @@ function DonatePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
-      <main className="flex-grow flex items-center justify-center">
-        <div className="max-w-xl mx-auto rounded-3xl shadow-lg p-8 border-2 border-amber-400">
-          <h1 className="text-3xl font-extrabold text-green-800 text-center mb-2">
-            صفحة التبرع
-          </h1>
-          <p className="text-center text-amber-700 font-bold mb-8">
-            شارك في الخير وكن سببًا في تغيير حياة شخص محتاج
-          </p>
-          {success ? (
-            <div className="bg-green-100 border border-green-400 text-green-800 rounded-lg p-4 text-center font-bold">
-              شكراً لك على تبرعك!
+    <div className="mx-auto max-w-2xl space-y-8 px-4 py-8 sm:px-6 sm:py-12" dir="rtl">
+      <PageIntro
+        eyebrow="مساهمتك تصنع الفرق"
+        title="صفحة التبرع"
+        description="شارك في الخير وكن سببًا في تغيير حياة شخص محتاج"
+      />
+
+      <div className="animate-fade-up rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-10">
+        {success ? (
+          <div className="flex flex-col items-center gap-3 rounded-2xl bg-brand-50 px-6 py-10 text-center ring-1 ring-brand-200">
+            <CheckCircle2 className="h-12 w-12 text-brand-600" />
+            <h2 className="text-2xl font-bold text-brand-900">شكراً لك على تبرعك!</h2>
+            <p className="text-sm text-muted">
+              مساهمتك تتحول إلى أثر ملموس في حياة المستفيدين من مشاريع الجمعية.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="amount" className="form-label">
+                المبلغ (د.ت)
+              </label>
+              <input
+                id="amount"
+                type="number"
+                min={1}
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="form-input text-lg font-bold"
+                placeholder="أدخل المبلغ"
+              />
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block mb-1 font-bold text-green-900">المبلغ (د.ت)</label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={amount}
-                  onChange={e => setAmount(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg border border-green-300 focus:ring-2 focus:ring-amber-400 focus:outline-none"
-                  placeholder="أدخل المبلغ"
-                />
-              </div>
-              <div>
-                <label className="block mb-1 font-bold text-green-900">المشروع</label>
-                <select
-                  required
-                  value={matchedProject ? selectedProject : ""}
-                  onChange={(e) => setSelectedProject(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg border border-green-300 focus:ring-2 focus:ring-amber-400 focus:outline-none"
-                >
-                  <option value="">اختر المشروع</option>
-                  {projects.map((project) => (
-                    <option key={project.id} value={project.name.trim()}>
-                      {project.name.trim()}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-green-700 via-amber-500 to-green-900 text-white font-extrabold text-xl shadow-lg hover:scale-105 transition"
+
+            <div>
+              <label htmlFor="project" className="form-label">
+                المشروع
+              </label>
+              <select
+                id="project"
+                required
+                value={matchedProject ? selectedProject : ''}
+                onChange={(e) => setSelectedProject(e.target.value)}
+                className="form-input"
               >
-                تبرع الآن
-              </button>
-            </form>
-          )}
-        </div>
-      </main>
+                <option value="">اختر المشروع</option>
+                {projects.map((project) => (
+                  <option key={project.id} value={project.name.trim()}>
+                    {project.name.trim()}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button type="submit" size="lg" variant="gold" className="w-full">
+              <HandHeart className="h-5 w-5" />
+              تبرع الآن
+            </Button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

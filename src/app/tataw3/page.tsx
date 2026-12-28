@@ -1,7 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AlertCircle, Check, HeartHandshake } from 'lucide-react';
+import PageIntro from '@/app/components/ui/PageIntro';
+import { Button } from '@/app/components/ui/Button';
+
+const INTEREST_AREAS = [
+  { value: 'activitiesCampaigns', label: 'الفعاليات والحملات' },
+  { value: 'transportDelivery', label: 'النقل والتوصيل' },
+  { value: 'mediaDocumentation', label: 'الإعلام والتوثيق' },
+  { value: 'consultationsExchange', label: 'الاستشارات وتبادل الآراء' },
+  { value: 'administrativeOfficeWork', label: 'العمل الإداري والمكتبي' },
+  { value: 'supportFunding', label: 'الدعم والتمويل' },
+  { value: 'fieldSurveys', label: 'المعاينات الميدانية' },
+  { value: 'other', label: 'مجالات أخرى' },
+];
 
 const VolunteerFormPage = () => {
   const [fullName, setFullName] = useState('');
@@ -15,10 +29,10 @@ const VolunteerFormPage = () => {
   const [organizationName, setOrganizationName] = useState('');
   const [interestAreas, setInterestAreas] = useState<string[]>([]);
   const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value, checked } = e.target;
+  const handleCheckboxChange = (value: string, checked: boolean) => {
     setInterestAreas((prev) =>
       checked ? [...prev, value] : prev.filter((area) => area !== value)
     );
@@ -27,6 +41,7 @@ const VolunteerFormPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage('');
+    setIsSubmitting(true);
 
     const formData = {
       fullName,
@@ -43,52 +58,67 @@ const VolunteerFormPage = () => {
     try {
       const res = await fetch('/api/volunteer-applications', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
       if (res.ok) {
-        alert('تم إرسال طلبك بنجاح! شكراً لك على اهتمامك بالتطوع معنا.');
-        router.push('/'); // Redirect immediately after alert
+        router.push('/');
       } else {
         const errorData = await res.json();
         setMessage(`فشل الإرسال: ${errorData.error || 'خطأ غير معروف'}`);
+        setIsSubmitting(false);
       }
     } catch (error: unknown) {
-      setMessage(`خطأ في الاتصال: ${(error instanceof Error) ? error.message : 'الرجاء المحاولة لاحقاً.'}`);
+      setMessage(
+        `خطأ في الاتصال: ${error instanceof Error ? error.message : 'الرجاء المحاولة لاحقاً.'}`
+      );
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col" dir="rtl">
-      <main className="flex-grow flex items-center justify-center">
-        <div className="container mx-auto p-4">
-          <h1 className="text-3xl font-bold text-amber-500 text-center mb-6">استمارة تطوع</h1>
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-8 sm:px-6 sm:py-12" dir="rtl">
+      <PageIntro
+        eyebrow="انخرط معنا"
+        title="استمارة تطوع"
+        description="شارك بوقتك وخبرتك وساعد في تحسين حياة الأطفال والأسر في الجمعية الخيرية الكلمة الطيبة."
+      />
 
-          <form onSubmit={handleSubmit} className="p-4 sm:p-8 rounded-lg shadow-md max-w-2xl mx-auto bg-gray-100">
-            <h2 className="text-xl font-semibold text-amber-600 mb-4">المعلومات الشخصية</h2>
-            
-            <div className="mb-4">
-              <label htmlFor="fullName" className="block text-gray-700 text-sm font-bold mb-2">الاسم واللقب:<span className="text-red-500">*</span></label>
+      <form
+        onSubmit={handleSubmit}
+        className="animate-fade-up space-y-8 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-10"
+      >
+        <div className="space-y-5">
+          <h2 className="flex items-center gap-2 border-b border-line pb-3 text-xl font-bold text-brand-900">
+            <span className="h-6 w-1.5 rounded-full bg-gold-400" />
+            المعلومات الشخصية
+          </h2>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="fullName" className="form-label">
+                الاسم واللقب:<span className="text-red-600">*</span>
+              </label>
               <input
                 type="text"
                 id="fullName"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="form-input"
                 required
               />
             </div>
 
-            <div className="mb-4">
-              <label htmlFor="ageCategory" className="block text-gray-700 text-sm font-bold mb-2">الفئة العمرية:<span className="text-red-500">*</span></label>
+            <div>
+              <label htmlFor="ageCategory" className="form-label">
+                الفئة العمرية:<span className="text-red-600">*</span>
+              </label>
               <select
                 id="ageCategory"
                 value={ageCategory}
                 onChange={(e) => setAgeCategory(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="form-input"
                 required
               >
                 <option value="">اختر فئة العمر</option>
@@ -98,67 +128,43 @@ const VolunteerFormPage = () => {
               </select>
             </div>
 
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">الجنس:<span className="text-red-500">*</span></label>
-              <div className="mt-2">
-                <label className="inline-flex items-center mr-6">
-                  <input
-                    type="radio"
-                    className="form-radio"
-                    name="gender"
-                    value="male"
-                    checked={gender === 'male'}
-                    onChange={(e) => setGender(e.target.value)}
-                    required
-                  />
-                  <span className="ml-2">ذكر</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="radio"
-                    className="form-radio"
-                    name="gender"
-                    value="female"
-                    checked={gender === 'female'}
-                    onChange={(e) => setGender(e.target.value)}
-                    required
-                  />
-                  <span className="ml-2">أنثى</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <label htmlFor="phone" className="block text-gray-700 text-sm font-bold mb-2">الهاتف:<span className="text-red-500">*</span></label>
+            <div>
+              <label htmlFor="phone" className="form-label">
+                الهاتف:<span className="text-red-600">*</span>
+              </label>
               <input
                 type="tel"
                 id="phone"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="form-input"
                 required
               />
             </div>
 
-            <div className="mb-4">
-              <label htmlFor="email" className="block text-gray-700 text-sm font-bold mb-2">البريد الالكتروني:<span className="text-red-500">*</span></label>
+            <div>
+              <label htmlFor="email" className="form-label">
+                البريد الالكتروني:<span className="text-red-600">*</span>
+              </label>
               <input
                 type="email"
                 id="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="form-input"
                 required
               />
             </div>
 
-            <div className="mb-6">
-              <label htmlFor="educationLevel" className="block text-gray-700 text-sm font-bold mb-2">المستوى الدراسي:<span className="text-red-500">*</span></label>
+            <div>
+              <label htmlFor="educationLevel" className="form-label">
+                المستوى الدراسي:<span className="text-red-600">*</span>
+              </label>
               <select
                 id="educationLevel"
                 value={educationLevel}
                 onChange={(e) => setEducationLevel(e.target.value)}
-                className="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                className="form-input"
                 required
               >
                 <option value="">اختر مستوى التعليم</option>
@@ -169,169 +175,158 @@ const VolunteerFormPage = () => {
               </select>
             </div>
 
-            <h2 className="text-xl font-semibold text-amber-600 mb-4">الخبرات التطوعية والاهتمامات</h2>
+            <fieldset className="space-y-2">
+              <legend className="form-label">
+                الجنس:<span className="text-red-600">*</span>
+              </legend>
+              <div className="flex flex-wrap gap-3 pt-1">
+                {[
+                  { value: 'male', label: 'ذكر' },
+                  { value: 'female', label: 'أنثى' },
+                ].map((option) => (
+                  <label
+                    key={option.value}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 transition ${
+                      gender === option.value
+                        ? 'bg-brand-700 text-white ring-brand-700'
+                        : 'bg-cream text-brand-800 ring-line hover:bg-brand-50'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="gender"
+                      value={option.value}
+                      checked={gender === option.value}
+                      onChange={(e) => setGender(e.target.value)}
+                      required
+                      className="sr-only"
+                    />
+                    {gender === option.value && <Check className="h-4 w-4" />}
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        </div>
 
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2">هل لديك خبرة سابقة في العمل التطوعي؟ (نعم/لا)</label>
-              <div className="mt-2">
-                <label className="inline-flex items-center mr-6">
+        <div className="space-y-5">
+          <h2 className="flex items-center gap-2 border-b border-line pb-3 text-xl font-bold text-brand-900">
+            <span className="h-6 w-1.5 rounded-full bg-gold-400" />
+            الخبرات التطوعية والاهتمامات
+          </h2>
+
+          <fieldset className="space-y-2">
+            <legend className="form-label">هل لديك خبرة سابقة في العمل التطوعي؟ (نعم/لا)</legend>
+            <div className="flex flex-wrap gap-3 pt-1">
+              {[
+                { value: 'yes', label: 'نعم' },
+                { value: 'no', label: 'لا' },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1 transition ${
+                    hasPreviousExperience === option.value
+                      ? 'bg-brand-700 text-white ring-brand-700'
+                      : 'bg-cream text-brand-800 ring-line hover:bg-brand-50'
+                  }`}
+                >
                   <input
                     type="radio"
-                    className="form-radio"
                     name="hasPreviousExperience"
-                    value="yes"
-                    checked={hasPreviousExperience === 'yes'}
-                    onChange={(e) => setHasPreviousExperience(e.target.value)}
-                  />
-                  <span className="ml-2">نعم</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="radio"
-                    className="form-radio"
-                    name="hasPreviousExperience"
-                    value="no"
-                    checked={hasPreviousExperience === 'no'}
+                    value={option.value}
+                    checked={hasPreviousExperience === option.value}
                     onChange={(e) => {
                       setHasPreviousExperience(e.target.value);
-                      setPreviousExperience('');
-                      setOrganizationName('');
+                      if (e.target.value === 'no') {
+                        setPreviousExperience('');
+                        setOrganizationName('');
+                      }
                     }}
+                    className="sr-only"
                   />
-                  <span className="ml-2">لا</span>
+                  {hasPreviousExperience === option.value && <Check className="h-4 w-4" />}
+                  {option.label}
                 </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {hasPreviousExperience === 'yes' && (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="previousExperience" className="form-label">
+                  إذا كانت الإجابة نعم نرجو منك تحديد طبيعة العمل التطوعي:
+                </label>
+                <textarea
+                  id="previousExperience"
+                  value={previousExperience}
+                  onChange={(e) => setPreviousExperience(e.target.value)}
+                  className="form-input min-h-24 resize-y"
+                  rows={3}
+                />
+              </div>
+              <div>
+                <label htmlFor="organizationName" className="form-label">
+                  اذكر الجمعية أو المنظمة التي نشطت معها:
+                </label>
+                <input
+                  type="text"
+                  id="organizationName"
+                  value={organizationName}
+                  onChange={(e) => setOrganizationName(e.target.value)}
+                  className="form-input"
+                />
               </div>
             </div>
+          )}
 
-            {hasPreviousExperience === 'yes' && (
-              <>
-                <div className="mb-4">
-                  <label htmlFor="previousExperience" className="block text-gray-700 text-sm font-bold mb-2">إذا كانت الإجابة نعم نرجو منك تحديد طبيعة العمل التطوعي:</label>
-                  <textarea
-                    id="previousExperience"
-                    value={previousExperience}
-                    onChange={(e) => setPreviousExperience(e.target.value)}
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    rows={3}
-                  ></textarea>
-                </div>
-
-                <div className="mb-6">
-                  <label htmlFor="organizationName" className="block text-gray-700 text-sm font-bold mb-2">اذكر الجمعية أو المنظمة التي نشطت معها:</label>
-                  <input
-                    type="text"
-                    id="organizationName"
-                    value={organizationName}
-                    onChange={(e) => setOrganizationName(e.target.value)}
-                    className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="mb-6">
-              <label className="block text-gray-700 text-sm font-bold mb-2">ما هي المجالات التي ترغب في التطوع فيها؟</label>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="activitiesCampaigns"
-                    checked={interestAreas.includes('activitiesCampaigns')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">الفعاليات والحملات</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="transportDelivery"
-                    checked={interestAreas.includes('transportDelivery')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">النقل والتوصيل</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="mediaDocumentation"
-                    checked={interestAreas.includes('mediaDocumentation')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">الإعلام والتوثيق</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="consultationsExchange"
-                    checked={interestAreas.includes('consultationsExchange')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">الاستشارات وتبادل الآراء</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="administrativeOfficeWork"
-                    checked={interestAreas.includes('administrativeOfficeWork')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">العمل الإداري والمكتبي</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="supportFunding"
-                    checked={interestAreas.includes('supportFunding')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">الدعم والتمويل</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="fieldSurveys"
-                    checked={interestAreas.includes('fieldSurveys')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">المعاينات الميدانية</span>
-                </label>
-                <label className="inline-flex items-center">
-                  <input
-                    type="checkbox"
-                    className="form-checkbox"
-                    value="other"
-                    checked={interestAreas.includes('other')}
-                    onChange={handleCheckboxChange}
-                  />
-                  <span className="ml-2">مجالات أخرى</span>
-                </label>
-              </div>
+          <fieldset className="space-y-3">
+            <legend className="form-label">ما هي المجالات التي ترغب في التطوع فيها؟</legend>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {INTEREST_AREAS.map((area) => {
+                const checked = interestAreas.includes(area.value);
+                return (
+                  <label
+                    key={area.value}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold ring-1 transition ${
+                      checked
+                        ? 'bg-brand-50 text-brand-900 ring-brand-300'
+                        : 'bg-cream text-ink ring-line hover:bg-brand-50/60'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      value={area.value}
+                      checked={checked}
+                      onChange={(e) => handleCheckboxChange(area.value, e.target.checked)}
+                      className="h-4 w-4 shrink-0 accent-brand-600"
+                    />
+                    {area.label}
+                  </label>
+                );
+              })}
             </div>
-
-            <button
-              type="submit"
-              className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full"
-            >
-              إرسال طلب التطوع
-            </button>
-
-            {message && (
-              <p className="mt-4 text-center text-sm" style={{ color: message.includes('فشل') ? 'red' : 'green' }}>
-                {message}
-              </p>
-            )}
-          </form>
+          </fieldset>
         </div>
-      </main>
+
+        {message && (
+          <div
+            role="alert"
+            className="flex items-center justify-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700 ring-1 ring-red-200"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {message}
+          </div>
+        )}
+
+        <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+          <HeartHandshake className="h-5 w-5" />
+          {isSubmitting ? 'جار الإرسال...' : 'إرسال طلب التطوع'}
+        </Button>
+      </form>
     </div>
   );
 };
 
-export default VolunteerFormPage; 
+export default VolunteerFormPage;

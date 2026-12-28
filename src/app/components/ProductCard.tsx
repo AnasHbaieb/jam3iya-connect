@@ -1,78 +1,144 @@
-'use client'
+'use client';
 
-import Image from 'next/image'
-import {useState} from 'react'
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { ImageOff, X } from 'lucide-react';
 
 interface ProductProps {
-    id: number;
-    name: string;
-    imageUrl: string;
-    category?: string; 
-    description: string;
+  id: number;
+  name: string;
+  imageUrl?: string | null;
+  secondaryImageUrl?: string | null;
+  category?: string | null;
+  description?: string | null;
+  shortDescription?: string | null;
 }
 
 export default function ProductCard({
-    id, // eslint-disable-line @typescript-eslint/no-unused-vars
-    name,
-    imageUrl,
-    category,
-    description
-}:ProductProps){
-    const [isModalOpen, setIsModalOpen] = useState(false);
+  id,
+  name,
+  imageUrl,
+  secondaryImageUrl,
+  category,
+  description,
+  shortDescription,
+}: ProductProps) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const cover = imageUrl || secondaryImageUrl || null;
 
-    return (
-        <>
-        <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-            <div className="relative h-64 w-full cursor-pointer" onClick={() => setIsModalOpen(true)}>
-                <Image 
-                    src={imageUrl || '/default-image.jpg'}
-                    alt={name}
-                    fill
-                    className="object-cover"
-                />
-                {category && (
-                    <div className="absolute top-2 left-2 bg-amber-600 text-white px-2 py-1 rounded-full text-xs">
-                        {category}
-                    </div>
-                )}
-            </div>
-            <div className="p-4">
-                <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-                <p className="text-gray-600 text-sm mt-1 line-clamp-1">{description}</p>
-            </div>
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsModalOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isModalOpen]);
+
+  return (
+    <>
+      <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-soft transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift">
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-brand-50"
+          aria-label={`عرض تفاصيل ${name}`}
+        >
+          {cover ? (
+            <Image
+              src={cover}
+              alt={name}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <span className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted">
+              <ImageOff className="h-9 w-9" />
+              <span className="text-sm font-semibold">لا توجد صورة</span>
+            </span>
+          )}
+          {category && (
+            <span className="absolute right-3 top-3 rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-brand-900 shadow-soft">
+              {category}
+            </span>
+          )}
+        </button>
+
+        <div className="flex flex-1 flex-col gap-2 p-5">
+          <h3 className="text-lg font-bold text-brand-900">{name}</h3>
+          <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-muted">
+            {shortDescription || description || 'لا يوجد وصف متاح لهذا المشروع.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="mt-2 w-fit text-sm font-bold text-brand-600 transition hover:text-brand-800"
+          >
+            عرض التفاصيل ←
+          </button>
         </div>
+      </div>
 
-        {/* Modal للصورة والوصف */}
-        {isModalOpen && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" onClick={() => setIsModalOpen(false)}>
-                <div className="bg-white rounded-lg max-w-4xl w-full max-h-[95vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-                    <div className="relative h-[70vh] w-full">
-                        <Image 
-                            src={imageUrl || '/default-image.jpg'}
-                            alt={name}
-                            fill
-                            className="object-contain"
-                        />
-                    </div>
-                    <div className="p-6">
-                        <button 
-                            onClick={() => setIsModalOpen(false)}
-                            className="absolute top-2 left-2 text-white bg-red-600 rounded-full w-8 h-8 flex items-center justify-center text-lg font-bold"
-                        >
-                            X
-                        </button>
-                        <h2 className="text-2xl font-bold text-gray-800 mb-4">{name}</h2>
-                        <p className="text-gray-600 text-lg mb-4">{description}</p>
-                        {category && (
-                            <div className="inline-block bg-amber-600 text-white px-3 py-1 rounded-full text-sm mb-4">
-                                {category}
-                            </div>
-                        )}
-                    </div>
-                </div>
+      {isModalOpen && (
+        <div
+          className="animate-fade-up fixed inset-0 z-50 flex items-center justify-center bg-brand-900/60 p-4 backdrop-blur-sm"
+          onClick={() => setIsModalOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-lift"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`product-modal-${id}`}
+          >
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              aria-label="إغلاق"
+              className="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-brand-800 shadow-soft ring-1 ring-line transition hover:bg-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div className="relative aspect-[4/3] w-full bg-brand-50">
+              {cover ? (
+                <Image
+                  src={cover}
+                  alt={name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  className="object-contain"
+                  priority
+                />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center text-muted">
+                  <ImageOff className="h-10 w-10" />
+                </span>
+              )}
             </div>
-        )}
-        </>
-    );
-}
 
+            <div className="space-y-4 p-6 sm:p-8">
+              <h2 id={`product-modal-${id}`} className="text-2xl font-bold text-brand-900">
+                {name}
+              </h2>
+              <p className="text-base leading-relaxed text-muted">
+                {description || shortDescription || 'لا يوجد وصف متاح لهذا المشروع.'}
+              </p>
+              {category && (
+                <span className="inline-flex rounded-full bg-gold-100 px-3 py-1 text-sm font-bold text-gold-700 ring-1 ring-gold-200">
+                  {category}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
