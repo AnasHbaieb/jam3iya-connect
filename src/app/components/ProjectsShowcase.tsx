@@ -164,7 +164,11 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <span className="min-w-14 text-center text-sm font-bold text-muted" aria-live="polite">
+            <span
+              dir="ltr"
+              className="min-w-14 text-center text-sm font-bold text-muted"
+              aria-live="polite"
+            >
               {activeIndex + 1} / {products.length}
             </span>
             <button
