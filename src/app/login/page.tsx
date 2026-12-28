@@ -2,7 +2,6 @@
 
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { AlertCircle, Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { Button } from '@/app/components/ui/Button';
 import { PageSkeleton } from '@/app/components/ui/PageStates';
@@ -90,7 +89,7 @@ function LoginContent() {
                 type="email"
                 autoComplete="email"
                 required
-                className="form-input pr-11"
+                className="form-input form-input-icon-end"
                 placeholder="البريد الإلكتروني"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -109,7 +108,7 @@ function LoginContent() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required
-                className="form-input pl-11 pr-4"
+                className="form-input form-input-icon-both"
                 placeholder="كلمة المرور"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -130,15 +129,6 @@ function LoginContent() {
             {isSubmitting ? 'جار تسجيل الدخول...' : 'تسجيل الدخول'}
           </Button>
         </form>
-
-        <div className="text-center">
-          <Link
-            href="/register"
-            className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 underline underline-offset-4 transition hover:text-brand-900"
-          >
-            إضافة مستخدم (للإدارة فقط)
-          </Link>
-        </div>
       </div>
     </div>
   );
