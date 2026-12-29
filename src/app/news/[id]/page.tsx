@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowRight, CalendarDays, Tag } from 'lucide-react';
+import Reveal from '@/app/components/motion/Reveal';
 import { getContentPostById } from '@/lib/public-data';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +47,8 @@ export default async function ContentPostDetailPage({ params }: PageProps) {
         العودة إلى المستجدات
       </Link>
 
-      <article className="animate-fade-up overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+      <Reveal immediate>
+      <article className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft ring-1 ring-gold-100">
         <div className="hero-mesh px-6 py-6 sm:px-8">
           <h1 className="text-2xl font-bold text-gold-300 sm:text-3xl">تفاصيل المستجد</h1>
         </div>
@@ -101,6 +103,7 @@ export default async function ContentPostDetailPage({ params }: PageProps) {
           )}
         </div>
       </article>
+      </Reveal>
     </div>
   );
 }

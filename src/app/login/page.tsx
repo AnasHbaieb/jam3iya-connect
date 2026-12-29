@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { Button } from '@/app/components/ui/Button';
 import { PageSkeleton } from '@/app/components/ui/PageStates';
+import Reveal from '@/app/components/motion/Reveal';
 
 export default function Login() {
   return (
@@ -57,7 +58,9 @@ function LoginContent() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-10 sm:px-6" dir="rtl">
-      <div className="animate-fade-up space-y-6 rounded-3xl border border-line bg-white p-7 shadow-soft sm:p-9">
+      <Reveal immediate>
+      <div className="space-y-6 overflow-hidden rounded-3xl border border-line bg-white p-7 shadow-soft ring-1 ring-gold-100 sm:p-9">
+        <div aria-hidden className="-mx-7 -mt-7 mb-2 h-1 bg-gradient-to-l from-brand-600 via-gold-300 to-gold-400 sm:-mx-9 sm:-mt-9" />
         <div className="space-y-2 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <LogIn className="h-6 w-6" />
@@ -130,6 +133,7 @@ function LoginContent() {
           </Button>
         </form>
       </div>
+      </Reveal>
     </div>
   );
 }

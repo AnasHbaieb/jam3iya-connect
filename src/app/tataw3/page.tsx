@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Check, HeartHandshake } from 'lucide-react';
 import PageIntro from '@/app/components/ui/PageIntro';
+import Reveal from '@/app/components/motion/Reveal';
 import { Button } from '@/app/components/ui/Button';
 
 const INTEREST_AREAS = [
@@ -85,10 +86,12 @@ const VolunteerFormPage = () => {
         description="شارك بوقتك وخبرتك وساعد في تحسين حياة الأطفال والأسر في الجمعية الخيرية الكلمة الطيبة."
       />
 
-      <form
-        onSubmit={handleSubmit}
-        className="animate-fade-up space-y-8 rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-10"
-      >
+      <Reveal>
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-8 overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-soft ring-1 ring-gold-100 sm:p-10"
+        >
+          <div aria-hidden className="-mx-6 -mt-6 mb-8 h-1 bg-gradient-to-l from-brand-600 via-gold-300 to-gold-400 sm:-mx-10 sm:-mt-10" />
         <div className="space-y-5">
           <h2 className="flex items-center gap-2 border-b border-line pb-3 text-xl font-bold text-brand-900">
             <span className="h-6 w-1.5 rounded-full bg-gold-400" />
@@ -324,7 +327,8 @@ const VolunteerFormPage = () => {
           <HeartHandshake className="h-5 w-5" />
           {isSubmitting ? 'جار الإرسال...' : 'إرسال طلب التطوع'}
         </Button>
-      </form>
+        </form>
+      </Reveal>
     </div>
   );
 };

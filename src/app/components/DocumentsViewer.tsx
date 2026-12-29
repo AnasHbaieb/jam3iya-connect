@@ -1,5 +1,6 @@
 import { ExternalLink, FileText } from 'lucide-react';
 import { EmptyState } from './ui/PageStates';
+import Reveal from './motion/Reveal';
 
 export interface PageDocumentItem {
   id: number;
@@ -20,10 +21,10 @@ export default function DocumentsViewer({
 
   return (
     <div className="space-y-8">
-      {documents.map((doc) => (
+      {documents.map((doc, index) => (
+        <Reveal key={doc.id} delay={Math.min(index * 0.1, 0.3)}>
         <section
-          key={doc.id}
-          className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft"
+          className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft ring-1 ring-gold-100"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-brand-50/60 px-5 py-4 sm:px-6">
             <h2 className="flex items-center gap-2 text-lg font-bold text-brand-900 sm:text-xl">
@@ -46,6 +47,7 @@ export default function DocumentsViewer({
             className="block h-[70vh] min-h-[420px] w-full bg-white"
           />
         </section>
+        </Reveal>
       ))}
     </div>
   );

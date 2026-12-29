@@ -6,7 +6,7 @@ type Variant = 'primary' | 'gold' | 'secondary' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
 
 const BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-all duration-200 ' +
+  'sheen-button inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-all duration-200 ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ' +
   'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
 

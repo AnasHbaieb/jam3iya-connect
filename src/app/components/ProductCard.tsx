@@ -1,8 +1,10 @@
 'use client';
 
 import Image from 'next/image';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { ImageOff, X } from 'lucide-react';
+import GlowCard from './motion/GlowCard';
 
 interface ProductProps {
   id: number;
@@ -24,6 +26,7 @@ export default function ProductCard({
   shortDescription,
 }: ProductProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const reduced = useReducedMotion();
   const cover = imageUrl || secondaryImageUrl || null;
 
   useEffect(() => {
@@ -41,7 +44,8 @@ export default function ProductCard({
 
   return (
     <>
-      <div className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-soft transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift">
+      <GlowCard tilt={3} className="rounded-3xl">
+        <div className="group flex h-full flex-col overflow-hidden rounded-3xl bg-transparent">
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
@@ -82,16 +86,25 @@ export default function ProductCard({
             عرض التفاصيل ←
           </button>
         </div>
-      </div>
+        </div>
+      </GlowCard>
 
+      <AnimatePresence>
       {isModalOpen && (
-        <div
-          className="animate-fade-up fixed inset-0 z-50 flex items-center justify-center bg-brand-900/60 p-4 backdrop-blur-sm"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-900/60 p-4 backdrop-blur-sm"
           onClick={() => setIsModalOpen(false)}
           role="presentation"
         >
-          <div
-            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-lift"
+          <motion.div
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-lift ring-1 ring-gold-200/60"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -136,9 +149,10 @@ export default function ProductCard({
                 </span>
               )}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogIn, Menu, UserRound, X } from "lucide-react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
@@ -25,6 +26,9 @@ export default function Header() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const isAdminPage = pathname.startsWith("/admin");
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 26, restDelta: 0.001 });
 
   useEffect(() => {
     let active = true;
@@ -67,6 +71,13 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-cream/85 backdrop-blur-md">
+      {!isAdminPage && (
+        <motion.div
+          aria-hidden
+          style={{ scaleX: progress }}
+          className="absolute inset-x-0 top-0 h-[3px] origin-right bg-gradient-to-l from-brand-600 via-gold-300 to-gold-500"
+        />
+      )}
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-w-0 items-center gap-3">
           <Image

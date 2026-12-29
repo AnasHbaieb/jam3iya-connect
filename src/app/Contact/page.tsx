@@ -1,6 +1,8 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import PublicContactForm from './PublicContactForm';
 import PageIntro from '@/app/components/ui/PageIntro';
+import GlowCard from '@/app/components/motion/GlowCard';
+import Reveal from '@/app/components/motion/Reveal';
 import { createMessage } from '@/actions/contactActions';
 
 const CONTACT_CARDS = [
@@ -31,28 +33,31 @@ export default function Contact() {
       />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        {CONTACT_CARDS.map(({ icon: Icon, title, lines }) => (
-          <div
-            key={title}
-            className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift"
-          >
-            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-transform duration-200 group-hover:scale-105">
-              <Icon className="h-6 w-6" />
-            </span>
-            <h3 className="mb-2 text-lg font-bold text-brand-900">{title}</h3>
-            {lines.map((line) => (
-              <p key={line} className="text-sm leading-relaxed text-muted">
-                {line}
-              </p>
-            ))}
-          </div>
+        {CONTACT_CARDS.map(({ icon: Icon, title, lines }, index) => (
+          <Reveal key={title} delay={index * 0.09} className="h-full">
+            <GlowCard>
+              <div className="p-6 text-center">
+                <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-gold-200/70 transition-transform duration-300 group-hover:scale-110">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <h3 className="mb-2 text-lg font-bold text-brand-900">{title}</h3>
+                {lines.map((line) => (
+                  <p key={line} className="text-sm leading-relaxed text-muted">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            </GlowCard>
+          </Reveal>
         ))}
       </div>
 
-      <div className="mx-auto max-w-xl rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
-        <h2 className="mb-6 text-center text-2xl font-bold text-brand-900">تواصل معنا</h2>
-        <PublicContactForm createMessageAction={createMessage} />
-      </div>
+      <Reveal className="mx-auto max-w-xl">
+        <div className="rounded-3xl border border-line bg-white p-6 shadow-soft ring-1 ring-gold-100 sm:p-8">
+          <h2 className="mb-6 text-center text-2xl font-bold text-brand-900">تواصل معنا</h2>
+          <PublicContactForm createMessageAction={createMessage} />
+        </div>
+      </Reveal>
     </div>
   );
 }

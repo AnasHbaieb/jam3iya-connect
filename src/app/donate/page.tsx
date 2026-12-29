@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { CheckCircle2, HandHeart } from 'lucide-react';
 import PageIntro from '@/app/components/ui/PageIntro';
+import Reveal from '@/app/components/motion/Reveal';
 import { Button } from '@/app/components/ui/Button';
 import { PageSkeleton } from '@/app/components/ui/PageStates';
 
@@ -93,7 +94,8 @@ function DonatePage() {
         description="شارك في الخير وكن سببًا في تغيير حياة شخص محتاج"
       />
 
-      <div className="animate-fade-up rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-10">
+      <Reveal>
+      <div className="rounded-3xl border border-line bg-white p-6 shadow-soft ring-1 ring-gold-100 sm:p-10">
         {success ? (
           <div className="flex flex-col items-center gap-3 rounded-2xl bg-brand-50 px-6 py-10 text-center ring-1 ring-brand-200">
             <CheckCircle2 className="h-12 w-12 text-brand-600" />
@@ -147,6 +149,7 @@ function DonatePage() {
           </form>
         )}
       </div>
+      </Reveal>
     </div>
   );
 }

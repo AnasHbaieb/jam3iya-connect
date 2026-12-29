@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { EmptyState } from './ui/PageStates';
+import Reveal from './motion/Reveal';
 
 export interface PublicProduct {
   id: number;
@@ -92,8 +93,10 @@ export default function ProductsBrowser({ products }: { products: PublicProduct[
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} {...product} />
+          {filteredProducts.map((product, index) => (
+            <Reveal key={product.id} delay={Math.min(index * 0.05, 0.3)} className="h-full">
+              <ProductCard {...product} />
+            </Reveal>
           ))}
         </div>
       )}

@@ -4,12 +4,26 @@ import { Baby, HeartHandshake, Users } from 'lucide-react';
 import HomeHeroCarousel from './components/HomeHeroCarousel';
 import ProjectsShowcase from './components/ProjectsShowcase';
 import { NewsCard } from './components/NewsCard';
+import MarqueeRibbon from './components/MarqueeRibbon';
+import GlowCard from './components/motion/GlowCard';
+import Reveal from './components/motion/Reveal';
 import { ButtonLink } from './components/ui/Button';
 import SectionHeading from './components/ui/SectionHeading';
 import { PageSkeleton } from './components/ui/PageStates';
 import { getCarouselImages, getContentPosts, getProducts } from '@/lib/public-data';
 
 export const dynamic = 'force-dynamic';
+
+const HERO_DUST = [
+  { left: '8%', delay: '0s', duration: '9s', dx: '16px' },
+  { left: '18%', delay: '2.1s', duration: '11s', dx: '-12px' },
+  { left: '30%', delay: '4.3s', duration: '8.5s', dx: '10px' },
+  { left: '44%', delay: '1.2s', duration: '10.5s', dx: '-14px' },
+  { left: '58%', delay: '3.4s', duration: '9.5s', dx: '18px' },
+  { left: '72%', delay: '0.7s', duration: '12s', dx: '-10px' },
+  { left: '86%', delay: '5s', duration: '10s', dx: '14px' },
+  { left: '94%', delay: '2.8s', duration: '8s', dx: '-16px' },
+];
 
 async function HomeContent() {
   const [images, products, allPosts] = await Promise.all([
@@ -32,42 +46,76 @@ async function HomeContent() {
   return (
     <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="hero-mesh relative overflow-hidden" dir="rtl">
+      <section className="hero-mesh-luxe relative overflow-hidden" dir="rtl">
         <div
           aria-hidden
-          className="animate-float-slow pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold-400/10 blur-3xl"
+          className="hero-aurora pointer-events-none absolute -right-28 -top-28 h-[420px] w-[420px] rounded-full bg-gold-400/15 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-brand-400/20 blur-3xl"
+          className="hero-aurora-slow pointer-events-none absolute -bottom-32 -left-24 h-[380px] w-[380px] rounded-full bg-brand-400/25 blur-3xl"
         />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 1px 1px, #e9c46a 1px, transparent 0)',
+            backgroundSize: '34px 34px',
+          }}
+        />
+        {HERO_DUST.map((dot, index) => (
+          <span
+            key={index}
+            aria-hidden
+            className="gold-dust"
+            style={
+              {
+                left: dot.left,
+                '--dust-delay': dot.delay,
+                '--dust-duration': dot.duration,
+                '--dust-x': dot.dx,
+              } as React.CSSProperties
+            }
+          />
+        ))}
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 md:grid-cols-2 md:py-16 lg:px-8">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-20 lg:px-8">
           <div className="space-y-6 text-center md:text-right">
-            <h1 className="text-balance text-4xl font-bold leading-tight text-gold-300 sm:text-5xl lg:text-6xl">
-              معاً نصنع الأثر
-            </h1>
-            <p className="text-balance text-lg font-semibold leading-relaxed text-white/90 sm:text-xl md:text-2xl">
-              &quot;مساهمتك.. تتحول النية الطيبة إلى واقع ملموس&quot;
-            </p>
-            <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-              <ButtonLink href="/produits" variant="gold" size="lg">
-                مشاريعنا
-              </ButtonLink>
-              <ButtonLink
-                href="/tataw3"
-                variant="secondary"
-                size="lg"
-                className="bg-white/10 text-white ring-white/25 hover:bg-white/20 hover:ring-white/40"
-              >
-                تطوع معنا
-              </ButtonLink>
-            </div>
+            <Reveal immediate delay={0.08} blur>
+              <h1 className="gold-shimmer-text text-balance text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+                معاً نصنع الأثر
+              </h1>
+            </Reveal>
+            <Reveal immediate delay={0.2}>
+              <p className="text-balance text-lg font-semibold leading-relaxed text-white/90 sm:text-xl md:text-2xl">
+                &quot;مساهمتك.. تتحول النية الطيبة إلى واقع ملموس&quot;
+              </p>
+            </Reveal>
+            <Reveal immediate delay={0.32}>
+              <div className="flex flex-wrap justify-center gap-3 md:justify-start">
+                <ButtonLink href="/produits" variant="gold" size="lg">
+                  مشاريعنا
+                </ButtonLink>
+                <ButtonLink
+                  href="/tataw3"
+                  variant="secondary"
+                  size="lg"
+                  className="bg-white/10 text-white ring-white/25 hover:bg-white/20 hover:ring-white/40"
+                >
+                  تطوع معنا
+                </ButtonLink>
+              </div>
+            </Reveal>
           </div>
 
-          <HomeHeroCarousel images={images} />
+          <Reveal immediate delay={0.18} y={30}>
+            <HomeHeroCarousel images={images} />
+          </Reveal>
         </div>
       </section>
+
+      <MarqueeRibbon items={homeProjects.map((project) => project.name)} />
 
       {/* المشاريع */}
       <section className="py-14">
@@ -86,11 +134,11 @@ async function HomeContent() {
                 <NewsCard key={post.id} post={post} index={index} />
               ))}
             </div>
-            <div className="mt-10 text-center">
+            <Reveal className="mt-10 text-center">
               <ButtonLink href="/new" variant="primary" size="md">
                 عرض المزيد من المستجدات
               </ButtonLink>
-            </div>
+            </Reveal>
           </div>
         </section>
       )}
@@ -99,38 +147,47 @@ async function HomeContent() {
       <section className="pb-16 pt-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <article className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8 transition-all duration-200 hover:-translate-y-1 hover:shadow-lift">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-transform duration-200 group-hover:scale-105">
-                <Users className="h-8 w-8" />
-              </div>
-              <h3 className="mb-2 text-xl font-bold text-brand-900">انخرط</h3>
-              <p className="leading-relaxed text-muted">
-                كن جزءًا من عائلتنا وساهم في دعم الأطفال والأسر عبر الانخراط في الجمعية.
-              </p>
-            </article>
+            <Reveal delay={0} className="h-full">
+              <GlowCard>
+                <div className="p-6 text-center sm:p-8">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                    <Users className="h-8 w-8" />
+                  </div>
+                  <h3 className="mb-2 text-xl font-bold text-brand-900">انخرط</h3>
+                  <p className="leading-relaxed text-muted">
+                    كن جزءًا من عائلتنا وساهم في دعم الأطفال والأسر عبر الانخراط في الجمعية.
+                  </p>
+                </div>
+              </GlowCard>
+            </Reveal>
 
-            <Link
-              href="/tataw3"
-              className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8 transition-all duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-lift"
-            >
-              <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold-100 text-gold-600 ring-1 ring-gold-200 transition-transform duration-200 group-hover:scale-105">
-                <HeartHandshake className="h-8 w-8" />
-              </span>
-              <span className="mb-2 block text-xl font-bold text-brand-900">تطوع</span>
-              <span className="leading-relaxed text-muted">
-                شارك بوقتك وخبرتك وساعد في تحسين حياة الأطفال والأسر.
-              </span>
-            </Link>
+            <Reveal delay={0.1} className="h-full">
+              <GlowCard>
+                <Link href="/tataw3" className="block p-6 text-center sm:p-8">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold-100 text-gold-600 ring-1 ring-gold-200">
+                    <HeartHandshake className="h-8 w-8" />
+                  </div>
+                  <h3 className="mb-2 text-xl font-bold text-brand-900">تطوع</h3>
+                  <p className="leading-relaxed text-muted">
+                    شارك بوقتك وخبرتك وساعد في تحسين حياة الأطفال والأسر.
+                  </p>
+                </Link>
+              </GlowCard>
+            </Reveal>
 
-            <article className="group rounded-2xl border border-line bg-white p-6 text-center shadow-soft sm:p-8 transition-all duration-200 hover:-translate-y-1 hover:shadow-lift">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 transition-transform duration-200 group-hover:scale-105">
-                <Baby className="h-8 w-8" />
-              </div>
-              <h3 className="mb-2 text-xl font-bold text-brand-900">اكفل يتيم</h3>
-              <p className="leading-relaxed text-muted">
-                تبنَّ كفالة يتيم وكن له سنداً وعائلة بديلة توفر له الرعاية والتعليم.
-              </p>
-            </article>
+            <Reveal delay={0.2} className="h-full">
+              <GlowCard>
+                <div className="p-6 text-center sm:p-8">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                    <Baby className="h-8 w-8" />
+                  </div>
+                  <h3 className="mb-2 text-xl font-bold text-brand-900">اكفل يتيم</h3>
+                  <p className="leading-relaxed text-muted">
+                    تبنَّ كفالة يتيم وكن له سنداً وعائلة بديلة توفر له الرعاية والتعليم.
+                  </p>
+                </div>
+              </GlowCard>
+            </Reveal>
           </div>
         </div>
       </section>
