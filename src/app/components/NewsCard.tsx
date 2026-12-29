@@ -72,9 +72,9 @@ export function NewsCard({ post, index = 0 }: NewsCardProps) {
                 )}
               </div>
 
-              <h3 className="text-xl font-bold leading-snug text-white sm:text-2xl">
+              <h2 className="text-xl font-bold leading-snug text-white sm:text-2xl">
                 {post.title.replace(/\n/g, ' ')}
-              </h3>
+              </h2>
 
               {post.excerpt && (
                 <p className="line-clamp-2 text-sm leading-relaxed text-brand-100/85">
