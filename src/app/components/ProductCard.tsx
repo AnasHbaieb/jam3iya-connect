@@ -74,14 +74,14 @@ export default function ProductCard({
         </button>
 
         <div className="flex flex-1 flex-col gap-2 p-5">
-          <h3 className="text-lg font-bold text-brand-900">{name}</h3>
+          <h2 className="text-lg font-bold text-brand-900">{name}</h2>
           <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-muted">
             {shortDescription || description || 'لا يوجد وصف متاح لهذا المشروع.'}
           </p>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="mt-2 w-fit text-sm font-bold text-brand-600 transition hover:text-brand-800"
+            className="mt-2 inline-flex min-h-11 w-fit items-center text-sm font-bold text-brand-600 transition hover:text-brand-800"
           >
             عرض التفاصيل ←
           </button>
