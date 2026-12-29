@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import Reveal from '../motion/Reveal';
 
 interface SectionHeadingProps {
   title: string;
@@ -16,7 +17,7 @@ export default function SectionHeading({
   className,
 }: SectionHeadingProps) {
   return (
-    <div
+    <Reveal
       className={cn(
         'mb-10 space-y-3',
         align === 'center' ? 'text-center' : 'text-start',
@@ -33,7 +34,7 @@ export default function SectionHeading({
       </h2>
       <div
         className={cn(
-          'h-1 w-20 rounded-full bg-gradient-to-r from-brand-600 to-gold-400',
+          'h-1 w-20 rounded-full bg-gradient-to-r from-brand-600 via-gold-300 to-gold-400',
           align === 'center' && 'mx-auto'
         )}
       />
@@ -47,6 +48,6 @@ export default function SectionHeading({
           {description}
         </p>
       )}
-    </div>
+    </Reveal>
   );
 }

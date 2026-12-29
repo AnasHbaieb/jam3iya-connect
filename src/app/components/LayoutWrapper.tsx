@@ -2,6 +2,7 @@
 import Header from "./Header";
 import Footer from "./Footer";
 import { usePathname } from "next/navigation";
+import MotionProvider from "./motion/MotionProvider";
 
 export default function LayoutWrapper({
   children,
@@ -10,8 +11,7 @@ export default function LayoutWrapper({
 }) {
   const pathname = usePathname();
   const isAdminPage = pathname.startsWith("/admin");
-
-  return (
+  const content = (
     <div className="flex flex-col min-h-screen">
       <a
         href="#main-content"
@@ -26,4 +26,6 @@ export default function LayoutWrapper({
       <Footer />
     </div>
   );
-} 
+
+  return isAdminPage ? content : <MotionProvider>{content}</MotionProvider>;
+}

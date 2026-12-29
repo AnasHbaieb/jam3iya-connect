@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import ProjectCard, { type ProjectCardProduct } from './ProjectCard';
 import SectionHeading from './ui/SectionHeading';
@@ -20,6 +21,8 @@ function ProjectDetailModal({
   project: HomeProject | null;
   onClose: () => void;
 }) {
+  const reduced = useReducedMotion();
+
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -33,23 +36,30 @@ function ProjectDetailModal({
     };
   }, [project, onClose]);
 
-  if (!project) return null;
-
-  const cover = project.imageUrl || project.secondaryImageUrl || '/kalima.jpg';
+  const cover = project?.imageUrl || project?.secondaryImageUrl || '/kalima.jpg';
 
   return (
-    <div
-      className="animate-fade-up fixed inset-0 z-50 flex items-center justify-center bg-brand-900/60 p-4 backdrop-blur-sm"
-      onClick={onClose}
-      role="presentation"
-    >
-      <div
-        className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-lift"
-        onClick={(event) => event.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-modal-title"
-      >
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-900/60 p-4 backdrop-blur-sm"
+          onClick={onClose}
+          role="presentation"
+        >
+          <motion.div
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-lift ring-1 ring-gold-200/60"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+          >
         <button
           type="button"
           onClick={onClose}
@@ -80,8 +90,10 @@ function ProjectDetailModal({
             </span>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -160,7 +172,7 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
               type="button"
               onClick={() => goTo(activeIndex + 1)}
               aria-label="المشروع التالي"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-gold-300 hover:bg-gold-50 hover:shadow-lift"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -175,7 +187,7 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
               type="button"
               onClick={() => goTo(activeIndex - 1)}
               aria-label="المشروع السابق"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50 hover:shadow-lift"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-brand-800 shadow-soft transition hover:-translate-y-0.5 hover:border-gold-300 hover:bg-gold-50 hover:shadow-lift"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
