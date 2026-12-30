@@ -100,7 +100,6 @@ function ProjectDetailModal({
 export default function ProjectsShowcase({ products }: { products: HomeProject[] }) {
   const [selectedProject, setSelectedProject] = useState<HomeProject | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const goTo = useCallback(
@@ -135,22 +134,6 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
     setActiveIndex(closest);
   }, []);
 
-  useEffect(() => {
-    if (paused || products.length <= 1) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const interval = setInterval(() => {
-      setActiveIndex((current) => {
-        const next = (current + 1) % products.length;
-        const target = stripRef.current?.children[next] as HTMLElement | undefined;
-        target?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
-        return next;
-      });
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [paused, products.length]);
-
   if (products.length === 0) {
     return <EmptyState title="لا توجد مشاريع معروضة حاليًا." />;
   }
@@ -159,13 +142,7 @@ export default function ProjectsShowcase({ products }: { products: HomeProject[]
     <>
       <SectionHeading title="مشاريعنا" />
 
-      <div
-        className="relative"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
-      >
+      <div className="relative">
         {products.length > 1 && (
           <div className="mb-4 flex items-center justify-center gap-3">
             <button

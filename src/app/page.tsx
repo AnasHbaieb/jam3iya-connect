@@ -1,12 +1,10 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { Baby, Briefcase, ChevronDown, HeartHandshake, Layers, Newspaper, Users } from 'lucide-react';
+import { Baby, ChevronDown, HeartHandshake, Users } from 'lucide-react';
 import HomeHeroCarousel from './components/HomeHeroCarousel';
 import ProjectsShowcase from './components/ProjectsShowcase';
 import { NewsCard } from './components/NewsCard';
-import MarqueeRibbon from './components/MarqueeRibbon';
 import GlowCard from './components/motion/GlowCard';
-import AnimatedCounter from './components/motion/AnimatedCounter';
 import Magnetic from './components/motion/Magnetic';
 import Parallax from './components/motion/Parallax';
 import Reveal from './components/motion/Reveal';
@@ -47,13 +45,6 @@ async function HomeContent() {
     imageUrl: product.imageUrl,
     category: product.category,
   }));
-
-  const categoryCount = new Set(homeProjects.map((project) => project.category).filter(Boolean)).size;
-  const stats = [
-    { icon: Briefcase, value: homeProjects.length, label: 'مشروع معروض' },
-    { icon: Newspaper, value: allPosts.length, label: 'خبر ومستجدّ' },
-    { icon: Layers, value: categoryCount, label: 'مجال عمل' },
-  ];
 
   return (
     <div className="flex flex-col">
@@ -139,26 +130,6 @@ async function HomeContent() {
           <ChevronDown className="animate-scroll-cue h-6 w-6 text-gold-300 transition-transform duration-300 group-hover:scale-125" />
         </a>
       </section>
-
-      <MarqueeRibbon items={homeProjects.map((project) => project.name)} />
-
-      {stats.some((stat) => stat.value > 0) && (
-        <section aria-label="أرقام الجمعية" className="py-10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Reveal direction="scale">
-              <div className="gradient-pan grid grid-cols-3 divide-x divide-white/10 rounded-3xl bg-gradient-to-l from-brand-900 via-brand-800 to-brand-900 px-2 py-6 shadow-lift ring-1 ring-gold-300/25 sm:px-8">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="group flex flex-col items-center gap-1 text-center">
-                    <stat.icon className="mb-1 h-6 w-6 text-gold-300 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-hover:scale-125" />
-                    <AnimatedCounter value={stat.value} className="text-3xl font-bold text-white sm:text-4xl" />
-                    <span className="text-xs font-bold text-brand-100 sm:text-sm">{stat.label}</span>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
 
       {/* المشاريع */}
       <section id="projects" className="scroll-mt-24 py-14">
