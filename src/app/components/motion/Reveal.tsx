@@ -3,6 +3,8 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
+type RevealDirection = 'up' | 'left' | 'right' | 'scale';
+
 interface RevealProps {
   children: ReactNode;
   className?: string;
@@ -10,7 +12,15 @@ interface RevealProps {
   y?: number;
   blur?: boolean;
   immediate?: boolean;
+  direction?: RevealDirection;
 }
+
+const OFFSETS: Record<RevealDirection, { x?: number; y?: number; scale?: number }> = {
+  up: {},
+  left: { x: 36 },
+  right: { x: -36 },
+  scale: { scale: 0.92 },
+};
 
 export default function Reveal({
   children,
@@ -19,9 +29,17 @@ export default function Reveal({
   y = 22,
   blur = false,
   immediate = false,
+  direction = 'up',
 }: RevealProps) {
-  const hidden = { opacity: 0, y, ...(blur ? { filter: 'blur(8px)' } : {}) };
-  const visible = { opacity: 1, y: 0, ...(blur ? { filter: 'blur(0px)' } : {}) };
+  const offset = OFFSETS[direction];
+  const hidden = {
+    opacity: 0,
+    y: direction === 'up' ? y : offset.y ?? 0,
+    x: offset.x ?? 0,
+    scale: offset.scale ?? 1,
+    ...(blur ? { filter: 'blur(8px)' } : {}),
+  };
+  const visible = { opacity: 1, y: 0, x: 0, scale: 1, ...(blur ? { filter: 'blur(0px)' } : {}) };
 
   return (
     <motion.div

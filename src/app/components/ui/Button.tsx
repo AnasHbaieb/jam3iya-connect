@@ -6,9 +6,9 @@ type Variant = 'primary' | 'gold' | 'secondary' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
 
 const BASE =
-  'sheen-button inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-all duration-200 ' +
+  'sheen-button group inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ' +
-  'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
+  'active:scale-[0.94] disabled:pointer-events-none disabled:opacity-50';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand-700 text-white shadow-soft hover:bg-brand-800 hover:shadow-lift',

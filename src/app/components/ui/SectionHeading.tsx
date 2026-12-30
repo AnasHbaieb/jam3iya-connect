@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import GrowLine from '../motion/GrowLine';
 import Reveal from '../motion/Reveal';
 
 interface SectionHeadingProps {
@@ -32,12 +33,7 @@ export default function SectionHeading({
       >
         {title}
       </h2>
-      <div
-        className={cn(
-          'h-1 w-20 rounded-full bg-gradient-to-r from-brand-600 via-gold-300 to-gold-400',
-          align === 'center' && 'mx-auto'
-        )}
-      />
+      <GrowLine center={align === 'center'} />
       {description && (
         <p
           className={cn(

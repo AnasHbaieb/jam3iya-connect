@@ -1,12 +1,17 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { Baby, HeartHandshake, Users } from 'lucide-react';
+import { Baby, Briefcase, ChevronDown, HeartHandshake, Layers, Newspaper, Users } from 'lucide-react';
 import HomeHeroCarousel from './components/HomeHeroCarousel';
 import ProjectsShowcase from './components/ProjectsShowcase';
 import { NewsCard } from './components/NewsCard';
 import MarqueeRibbon from './components/MarqueeRibbon';
 import GlowCard from './components/motion/GlowCard';
+import AnimatedCounter from './components/motion/AnimatedCounter';
+import Magnetic from './components/motion/Magnetic';
+import Parallax from './components/motion/Parallax';
 import Reveal from './components/motion/Reveal';
+import SplitWords from './components/motion/SplitWords';
+import { Stagger, StaggerItem } from './components/motion/Stagger';
 import { ButtonLink } from './components/ui/Button';
 import SectionHeading from './components/ui/SectionHeading';
 import { PageSkeleton } from './components/ui/PageStates';
@@ -42,6 +47,13 @@ async function HomeContent() {
     imageUrl: product.imageUrl,
     category: product.category,
   }));
+
+  const categoryCount = new Set(homeProjects.map((project) => project.category).filter(Boolean)).size;
+  const stats = [
+    { icon: Briefcase, value: homeProjects.length, label: 'مشروع معروض' },
+    { icon: Newspaper, value: allPosts.length, label: 'خبر ومستجدّ' },
+    { icon: Layers, value: categoryCount, label: 'مجال عمل' },
+  ];
 
   return (
     <div className="flex flex-col">
@@ -82,11 +94,9 @@ async function HomeContent() {
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-20 lg:px-8">
           <div className="space-y-6 text-center md:text-right">
-            <Reveal immediate delay={0.08} blur>
-              <h1 className="gold-shimmer-text text-balance text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-                معاً نصنع الأثر
-              </h1>
-            </Reveal>
+            <h1 className="text-balance text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+              <SplitWords text="معاً نصنع الأثر" wordClassName="gold-shimmer-text" delay={0.45} />
+            </h1>
             <Reveal immediate delay={0.2}>
               <p className="text-balance text-lg font-semibold leading-relaxed text-white/90 sm:text-xl md:text-2xl">
                 &quot;مساهمتك.. تتحول النية الطيبة إلى واقع ملموس&quot;
@@ -94,31 +104,64 @@ async function HomeContent() {
             </Reveal>
             <Reveal immediate delay={0.32}>
               <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-                <ButtonLink href="/produits" variant="gold" size="lg">
-                  مشاريعنا
-                </ButtonLink>
-                <ButtonLink
-                  href="/tataw3"
-                  variant="secondary"
-                  size="lg"
-                  className="bg-white/10 text-white ring-white/25 hover:bg-white/20 hover:ring-white/40"
-                >
-                  تطوع معنا
-                </ButtonLink>
+                <Magnetic>
+                  <ButtonLink href="/produits" variant="gold" size="lg">
+                    مشاريعنا
+                  </ButtonLink>
+                </Magnetic>
+                <Magnetic>
+                  <ButtonLink
+                    href="/tataw3"
+                    variant="secondary"
+                    size="lg"
+                    className="bg-white/10 text-white ring-white/25 backdrop-blur-sm hover:bg-white/20 hover:ring-white/40"
+                  >
+                    تطوع معنا
+                  </ButtonLink>
+                </Magnetic>
               </div>
             </Reveal>
           </div>
 
-          <Reveal immediate delay={0.18} y={30}>
-            <HomeHeroCarousel images={images} />
+          <Reveal immediate delay={0.18} y={30} direction="left">
+            <Parallax speed={36}>
+              <HomeHeroCarousel images={images} />
+            </Parallax>
           </Reveal>
         </div>
+
+        <a
+          href="#projects"
+          className="group relative mx-auto mb-6 hidden flex-col items-center gap-1 text-sm font-bold text-white/80 transition hover:text-gold-300 sm:flex"
+          aria-label="مرّر لأسفل لاكتشاف المشاريع"
+        >
+          اكتشف المزيد
+          <ChevronDown className="animate-scroll-cue h-6 w-6 text-gold-300 transition-transform duration-300 group-hover:scale-125" />
+        </a>
       </section>
 
       <MarqueeRibbon items={homeProjects.map((project) => project.name)} />
 
+      {stats.some((stat) => stat.value > 0) && (
+        <section aria-label="أرقام الجمعية" className="py-10">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal direction="scale">
+              <div className="gradient-pan grid grid-cols-3 divide-x divide-white/10 rounded-3xl bg-gradient-to-l from-brand-900 via-brand-800 to-brand-900 px-2 py-6 shadow-lift ring-1 ring-gold-300/25 sm:px-8">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="group flex flex-col items-center gap-1 text-center">
+                    <stat.icon className="mb-1 h-6 w-6 text-gold-300 transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-1 group-hover:scale-125" />
+                    <AnimatedCounter value={stat.value} className="text-3xl font-bold text-white sm:text-4xl" />
+                    <span className="text-xs font-bold text-brand-100 sm:text-sm">{stat.label}</span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
       {/* المشاريع */}
-      <section className="py-14">
+      <section id="projects" className="scroll-mt-24 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ProjectsShowcase products={homeProjects} />
         </div>
@@ -146,11 +189,11 @@ async function HomeContent() {
       {/* الانخراط والتطوع والتكفل */}
       <section className="pb-16 pt-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Reveal delay={0} className="h-full">
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <StaggerItem className="h-full">
               <GlowCard>
                 <div className="p-6 text-center sm:p-8">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                  <div className="icon-bounce animate-float-slow mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
                     <Users className="h-8 w-8" />
                   </div>
                   <h3 className="mb-2 text-xl font-bold text-brand-900">انخرط</h3>
@@ -159,12 +202,15 @@ async function HomeContent() {
                   </p>
                 </div>
               </GlowCard>
-            </Reveal>
+            </StaggerItem>
 
-            <Reveal delay={0.1} className="h-full">
+            <StaggerItem className="h-full">
               <GlowCard>
                 <Link href="/tataw3" className="block p-6 text-center sm:p-8">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold-100 text-gold-600 ring-1 ring-gold-200">
+                  <div
+                    className="icon-bounce animate-float-slow mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold-100 text-gold-600 ring-1 ring-gold-200"
+                    style={{ animationDelay: '1.2s' }}
+                  >
                     <HeartHandshake className="h-8 w-8" />
                   </div>
                   <h3 className="mb-2 text-xl font-bold text-brand-900">تطوع</h3>
@@ -173,12 +219,15 @@ async function HomeContent() {
                   </p>
                 </Link>
               </GlowCard>
-            </Reveal>
+            </StaggerItem>
 
-            <Reveal delay={0.2} className="h-full">
+            <StaggerItem className="h-full">
               <GlowCard>
                 <div className="p-6 text-center sm:p-8">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                  <div
+                    className="icon-bounce animate-float-slow mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"
+                    style={{ animationDelay: '2.4s' }}
+                  >
                     <Baby className="h-8 w-8" />
                   </div>
                   <h3 className="mb-2 text-xl font-bold text-brand-900">اكفل يتيم</h3>
@@ -187,8 +236,8 @@ async function HomeContent() {
                   </p>
                 </div>
               </GlowCard>
-            </Reveal>
-          </div>
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
     </div>

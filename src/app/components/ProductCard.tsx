@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { ImageOff, X } from 'lucide-react';
 import GlowCard from './motion/GlowCard';
+import { ParallaxImage } from './motion/Parallax';
 
 interface ProductProps {
   id: number;
@@ -53,13 +54,15 @@ export default function ProductCard({
           aria-label={`عرض تفاصيل ${name}`}
         >
           {cover ? (
-            <Image
-              src={cover}
-              alt={name}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
+            <ParallaxImage>
+              <Image
+                src={cover}
+                alt={name}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover"
+              />
+            </ParallaxImage>
           ) : (
             <span className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted">
               <ImageOff className="h-9 w-9" />

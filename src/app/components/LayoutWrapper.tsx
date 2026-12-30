@@ -2,7 +2,11 @@
 import Header from "./Header";
 import Footer from "./Footer";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import MotionProvider from "./motion/MotionProvider";
+import CursorGlow from "./motion/CursorGlow";
+import BackToTop from "./motion/BackToTop";
+import SmoothScroll from "./motion/SmoothScroll";
 
 export default function LayoutWrapper({
   children,
@@ -21,9 +25,39 @@ export default function LayoutWrapper({
       </a>
       <Header />
       <main id="main-content" className={`flex-grow ${!isAdminPage ? "bg-cream text-ink" : ""}`}>
-        {children}
+        {isAdminPage ? (
+          children
+        ) : (
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.div>
+        )}
       </main>
       <Footer />
+      {!isAdminPage && (
+        <>
+          <SmoothScroll pathname={pathname} />
+          <CursorGlow />
+          <BackToTop />
+          {/* Curtain sweep on every navigation */}
+          <motion.div
+            key={`curtain-${pathname}`}
+            aria-hidden
+            initial={{ scaleY: 0 }}
+            animate={{ scaleY: [0, 1, 1, 0] }}
+            transition={{ duration: 0.7, times: [0, 0.42, 0.58, 1], ease: [0.76, 0, 0.24, 1] }}
+            style={{ transformOrigin: 'bottom' }}
+            className="pointer-events-none fixed inset-0 z-[70] bg-gradient-to-b from-brand-800 via-brand-900 to-brand-900"
+          >
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-gold-300 via-gold-400 to-transparent" />
+          </motion.div>
+        </>
+      )}
     </div>
   );
 

@@ -266,6 +266,144 @@ h4 {
   animation: glow-border 4s ease-in-out infinite;
 }
 
+/* ===== Playful spring interactions (buttons grow / shrink) ===== */
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.55; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+
+@keyframes gradient-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-wiggle {
+  animation: wiggle 0.45s ease-in-out;
+}
+
+.animate-scroll-cue {
+  animation: scroll-cue 1.8s ease-in-out infinite;
+}
+
+.animate-float-y {
+  animation: float-y 5s ease-in-out infinite;
+}
+
+.gradient-pan {
+  background-size: 200% 200%;
+  animation: gradient-pan 6s ease infinite;
+}
+
+/* Bouncy spring easing for press / hover on every sheen button */
+.sheen-button {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease,
+    background-color 0.25s ease, color 0.25s ease, ring-color 0.25s ease;
+  will-change: transform;
+}
+
+.sheen-button:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.sheen-button:active {
+  transform: translateY(0) scale(0.94);
+}
+
+/* Every plain button presses in with a spring (touch + mouse) */
+button:not(:disabled) {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+/* Icon inside a button nudges on hover (RTL: forward = left) */
+.sheen-button > svg,
+.sheen-button > span > svg {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sheen-button:hover > svg {
+  transform: translateX(-3px) scale(1.15);
+}
+
+/* Nav link: underline draws in + pill fills on hover */
+.nav-link {
+  position: relative;
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 1rem;
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to left, var(--color-brand-600), var(--color-gold-400));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.nav-link:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.nav-link:active {
+  transform: scale(0.96);
+}
+
+/* Card icons: bounce + wiggle when their card is hovered */
+.icon-bounce {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.group:hover .icon-bounce {
+  transform: scale(1.15) rotate(-6deg);
+  animation: wiggle 0.45s ease-in-out;
+}
+
+/* Footer links slide forward on hover */
+.footer-link {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.footer-link:hover {
+  transform: translateX(-5px) scale(1.05);
+}
+
+.social-bounce {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.social-bounce:hover {
+  transform: translateY(-4px) scale(1.18) rotate(-4deg);
+}
+
+.social-bounce:active {
+  transform: scale(0.92);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

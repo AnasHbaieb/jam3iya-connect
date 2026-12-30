@@ -25,7 +25,11 @@ export default function HomeHeroCarousel({ images }: { images: CarouselImageItem
   }, [images.length]);
 
   return (
-    <div className="mx-auto w-full max-w-xl">
+    <motion.div
+      animate={reduced ? undefined : { y: [0, -8, 0] }}
+      transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      className="mx-auto w-full max-w-xl"
+    >
       <div className="pulse-gold relative aspect-[4/3] w-full rounded-3xl bg-white/10 p-1 ring-1 ring-gold-300/30">
         <div className="relative h-full w-full overflow-hidden rounded-[20px] bg-brand-800/60 shadow-lift ring-1 ring-white/20">
           <AnimatePresence mode="wait">
@@ -100,6 +104,6 @@ export default function HomeHeroCarousel({ images }: { images: CarouselImageItem
           ))}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
